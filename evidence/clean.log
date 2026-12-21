@@ -1,0 +1,286 @@
+SLURM 9548953 81 x1000c2s3b0n0 Mon Dec 21 09:11:48 UTC 2026
+Digest inventory matches evidence/sources.sha256 46
+Projection and normal checks 1080
+Affine, crossing and strict reoptimization cases 68 293 142
+Dual charge 1/12 against cap 1/8
+Label-sensitive residual energy 289/200 on selected mass 1/100
+Independent cutoffs verified against a dependent tolerance
+Determinant checks at ranks 1 to 5, including a failed unit basis factor
+Exact diagnostics passed.
+BEGIN LEAN
+Pinned mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Pinned plausible b7eb3304aeae834b12dda98993a37f6a41f6f0bb
+Pinned LeanSearchClient 5f4d51b81cbd3f6b32b156bfad9056621a040404
+Pinned importGraph 16f02aa7642864af59f1ff0e384a015994db9118
+Pinned proofwidgets 4be2e3d5087eeb272cf5a8853b8f9dd025ef5957
+Pinned aesop 3448c0bcc5ce01b2d1546e483ec3620e32df3d0e
+Pinned Qq 92c15be17b7caf78c2ad767ec40f89052d908d81
+Pinned batteries 4488d40d070b9700d4d5a6aa342f0d40c31b2a2d
+Pinned Cli 6130a47896ce867c6a4a55373441e59e565bad0f
+Verified nine dependency HEADs.
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking Trial.lean
+'Multi.Trial.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Trial.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Trial.approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Trial.monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Trial.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Trial.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Trial.squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cone.lean
+'Multi.Cone.shift_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Cone.blend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Cone.test_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Envelope.lean
+'Multi.Game.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.le_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Inverse.lean
+'Multi.Game.root_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.stronger' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Value.lean
+'Multi.Game.cost_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.cost_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cooling.lean
+'Multi.LawTest.away' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.LawTest.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.LawTest.scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Separation.lean
+'Multi.Region.mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Region.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Region.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Region.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Grid.lean
+'Multi.Region.price_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Region.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Frame.lean
+'Multi.Patch.orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.tangent_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.retract' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Descent.lean
+'Multi.Patch.tangent_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Polar.lean
+'Multi.Patch.normalizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.frame_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.frames' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Iteration.lean
+'Multi.Patch.Run.Estimates.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.Run.Estimates.iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Rows.lean
+'Multi.difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Patch.Run.Estimates.everyRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.logarithmic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Normal.lean
+'Multi.Projection.firm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.lipR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.lipP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Wall.lean
+'Multi.Projection.far_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.saved' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Completion.lean
+'Multi.Completion.reopt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Completion.allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Transport.lean
+'Multi.Transport.Entry.pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Transport.Entry.Valid.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Transport.Entry.Valid.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Coupling.lean
+'Multi.Transport.coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Transfer.lean
+'Multi.Transport.Plan.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Transport.Plan.all_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Calibration.lean
+'Multi.Transport.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Transport.calibrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Pair.lean
+'Multi.variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Completion.Symmetric.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Completion.Symmetric.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Terminal.lean
+'Multi.Terminal.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Terminal.smallWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Terminal.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cubic.lean
+'Multi.Tilt.pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Tilt.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Tilt.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Derivative.lean
+'Multi.stein' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.smooth_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Smooth.lean
+'Multi.Projection.smoothPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Projection.Smoothing.smoothing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Isotropic.lean
+'Multi.Game.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Game.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Upper.lean
+'Multi.smooth_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Reciprocal.lean
+'Multi.Rare.dual_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.refund' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.Grid.predict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.Grid.reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.Grid.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Rare.lean
+'Multi.Rare.Grid.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.Detects.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.all_schedules' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Soft.lean
+'Multi.Rare.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.price_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.upper_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Overlap.lean
+'Multi.Rare.small_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.Cutoff.all_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.Cutoff.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Determinant.lean
+'Multi.Rare.logtrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.change_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.hadamard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Basis.lean
+'Multi.Rare.partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.label_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Weight.lean
+'Multi.Rare.bulk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Second.lean
+'Multi.Rare.second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multi.Rare.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SeparationCost.lean
+'Multi.Rare.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN ROUTES
+Multi.Transport.calibrate reaches 5 project constants including itself
+    Multi.Transport.calibrate -> Multi.Transport.scaled
+    NO ROUTE to Multi.Transport.Plan.all_rows
+Multi.Game.value reaches 28 project constants including itself
+    Multi.Game.value -> Multi.Game.cost_worst -> Multi.Game.cost_test
+    Multi.Game.value -> Multi.Game.cost_worst
+    Multi.Game.value -> Multi.Game.cost_worst -> Multi.Game.cost_test -> Multi.Trial.squared
+    Multi.Game.value -> Multi.Game.pos -> Multi.Game.lower
+    Multi.Game.value -> Multi.Game.le_worst
+    NO ROUTE to Multi.Game.increasing
+Multi.Game.inverse reaches 34 project constants including itself
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.increasing
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.increasing -> Multi.Game.uniform
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.increasing -> Multi.Trial.convex
+    Multi.Game.inverse -> Multi.Game.root_lipschitz
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.shift -> Multi.Trial.shift
+    Multi.Game.inverse -> Multi.Game.strict
+    NO ROUTE to Multi.Game.value
+Multi.Game.stronger reaches 26 project constants including itself
+    Multi.Game.stronger -> Multi.Game.shift
+    Multi.Game.stronger -> Multi.Game.pos
+    NO ROUTE to Multi.Game.inverse
+Multi.LawTest.scaling reaches 40 project constants including itself
+    Multi.LawTest.scaling -> Multi.LawTest.obstruction
+    Multi.LawTest.scaling -> Multi.LawTest.obstruction -> Multi.LawTest.away
+    Multi.LawTest.scaling -> Multi.Trial.squared -> Multi.Trial.entry
+    Multi.LawTest.scaling -> Multi.Trial.squared
+    NO ROUTE to Multi.Game.value
+Multi.Region.price_close reaches 24 project constants including itself
+    Multi.Region.price_close -> Multi.Region.simultaneous
+    Multi.Region.price_close -> Multi.Region.simultaneous -> Multi.Region.joint -> Multi.Region.dual
+    Multi.Region.price_close -> Multi.Region.simultaneous -> Multi.Region.joint
+    Multi.Region.price_close -> Multi.Region.simultaneous -> Multi.Region.joint -> Multi.Region.mixture
+    NO ROUTE to Multi.LawTest.scaling
+Multi.Transport.Plan.all_rows reaches 102 project constants including itself
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction -> Multi.Transport.coupling
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction -> Multi.Transport.coupling -> Multi.Transport.Entry.Valid.bound
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction -> Multi.Transport.coupling -> Multi.Transport.Entry.Valid.rows
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.repair
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.descent
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.contraction
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.tangent_bound
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.tangent_bound -> Multi.Patch.tangent_gram
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames -> Multi.Patch.frame_next
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames -> Multi.Patch.frame_next -> Multi.Patch.normalizes
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames -> Multi.Patch.frame_next -> Multi.Patch.retract
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.transfer
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.transfer -> Multi.difference
+    NO ROUTE to Multi.logarithmic
+Multi.Tilt.full reaches 97 project constants including itself
+    Multi.Tilt.full -> Multi.Tilt.test
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Terminal.gain
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Terminal.absorb
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.Symmetric.expand
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.Symmetric.expand -> Multi.Completion.Symmetric.local_bound
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.Symmetric.expand -> Multi.Completion.Symmetric.local_bound -> Multi.variation
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.crossing
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.far_normal
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.crossing -> Multi.Projection.lipR
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.crossing -> Multi.Projection.lipR -> Multi.Projection.firm
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Trial.squared
+    Multi.Tilt.full -> Multi.Game.below
+    NO ROUTE to Multi.smooth_upper
+Multi.smooth_upper reaches 66 project constants including itself
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint -> Multi.Projection.cross
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint -> Multi.Projection.remainder
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint -> Multi.Projection.cross -> Multi.Projection.lipP
+    Multi.smooth_upper -> Multi.saving
+    Multi.smooth_upper -> Multi.saving -> Multi.variance
+    Multi.smooth_upper -> Multi.smooth_scale
+    Multi.smooth_upper -> Multi.Game.upper
+    NO ROUTE to Multi.Tilt.full
+Multi.Rare.comparison reaches 61 project constants including itself
+    Multi.Rare.comparison -> Multi.Rare.second_moment
+    Multi.Rare.comparison -> Multi.Rare.capacity
+    Multi.Rare.comparison -> Multi.Rare.all_schedules
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.weighted
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal -> Multi.Rare.Grid.summation
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal -> Multi.Rare.Grid.summation -> Multi.Rare.Grid.predict
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.weighted -> Multi.Rare.dual_step
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal -> Multi.Rare.Grid.summation -> Multi.Rare.refund
+    NO ROUTE to Multi.Rare.label_exponent
+    NO ROUTE to Multi.Rare.upper_load
+Multi.Rare.label_exponent reaches 21 project constants including itself
+    Multi.Rare.label_exponent -> Multi.Rare.Cutoff.overlap
+    Multi.Rare.label_exponent -> Multi.Rare.Cutoff.overlap -> Multi.Rare.Cutoff.all_z
+    Multi.Rare.label_exponent -> Multi.Rare.Cutoff.overlap -> Multi.Rare.Cutoff.all_z -> Multi.Rare.small_z
+    Multi.Rare.label_exponent -> Multi.Rare.hadamard
+    Multi.Rare.label_exponent -> Multi.Rare.hadamard -> Multi.Rare.logtrace
+    Multi.Rare.label_exponent -> Multi.Rare.change_basis
+    NO ROUTE to Multi.Rare.comparison
+Multi.Rare.upper_load reaches 3 project constants including itself
+    Multi.Rare.upper_load -> Multi.Rare.missing
+    Multi.Rare.upper_load -> Multi.Rare.price_volume
+    NO ROUTE to Multi.Rare.comparison
+Proof dependency routes passed.
+END ROUTES
+PASS 36 modules and 111 named standard-only reports.
+END LEAN
+PASS 36 modules and 111 named standard-only reports.
+Rejected forbidden dependency, renamed, missing and duplicated reports.
+Digest inventory matches evidence/sources.sha256 46
+Fresh Lean and exact checks passed.
