@@ -1,4 +1,4 @@
-import Discrete
+import Core
 import Access.Achieve
 /-! Finite plans whose rows almost meet the margin of the label carried by the row seed. -/
 open MeasureTheory ProbabilityTheory Matrix Filter Topology
@@ -110,40 +110,41 @@ theorem lack_near (t : ℝ) (s : 𝕌) (x y : Fin r → ℝ) : lack Δ t s x ≤
   refine (pow_le_pow_left₀ (norm_nonneg _) h4 2).trans ?_
   nlinarith [sq_nonneg (‖Δ.push t (tint s) (toLp 2 y)‖ - ‖(toLp 2 x : Ev r) - toLp 2 y‖)]
 
-/-- **Below the threshold some finite plan almost meets the margin.** -/
-theorem sketch (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : deltaRes Δ hr Z t < u ^ 2) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (m w : ℕ) (p : Access.Plan r m w), Nonempty (Narrow p) ∧
-      ∫⁻ x, ENNReal.ofReal (lack Δ t x.1 (p.row u x)) ∂(datum ((m + 1) * w)) ≤ ENNReal.ofReal ε := by
-  obtain ⟨m, S, E, hS, hE, hE1⟩ := reach Δ hr Z hu h (show 0 < ε / 4 by positivity)
+theorem lack_eq (t : ℝ) (s : 𝕌) (x : Fin r → ℝ) : lack Δ t s x = ‖Δ.push t (tint s) (toLp 2 x)‖ ^ 2 := rfl
+
+theorem dot_nn (x : Fin r → ℝ) : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+
+/-- **Below the threshold some finite plan almost meets the margin**, and its rows have small energy far from the origin. -/
+theorem sketch (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : deltaRes Δ hr Z t < u ^ 2) {c : ℝ} (hc : 0 < c) :
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ ε : ℝ, 0 < ε → ∃ (m w : ℕ) (p : Access.Plan r m w), Nonempty (Narrow p) ∧
+      ∫⁻ x, ENNReal.ofReal (lack Δ t x.1 (p.row u x)) ∂(datum ((m + 1) * w)) ≤ ENNReal.ofReal ε ∧
+      ∫⁻ x, ENNReal.ofReal (Band.beyond R (p.row u x)) ∂(datum ((m + 1) * w)) ≤ ENNReal.ofReal c := by
+  obtain ⟨R, hR, hcore⟩ := core Δ hr Z hu h (show 0 < c / 4 by positivity)
+  refine ⟨R, hR, fun ε hε => ?_⟩
+  have hm : 0 < min (ε / 4) (c / 4) := by positivity
+  obtain ⟨m, S, E, hS, hE, hE1, hE2⟩ := hcore _ hm
   obtain ⟨w, hw, F, hF⟩ := Access.frame_exists hS hE
-  obtain ⟨p, hp, h1⟩ := F.rows_near hS hw hF u (show 0 < √(ε / 4) by positivity)
+  obtain ⟨p, hp, h1⟩ := F.rows_near hS hw hF u (Real.sqrt_pos.2 hm)
   refine ⟨m, w, p, hp, ?_⟩
-  rw [Real.sq_sqrt (by positivity)] at h1
+  rw [Real.sq_sqrt hm.le] at h1
   let out (q : Input r (m + 1)) : Fin r → ℝ := ∑ j, q.2 j + u • E q
   have hout : Measurable out := by
     have := hE.meas
     unfold out; fun_prop
-  have hm : Measurable fun q : Input r (m + 1) => ENNReal.ofReal (lack Δ t q.1 (out q)) :=
-    ((lack_meas Δ t).comp (measurable_fst.prodMk hout)).ennreal_ofReal
-  have h2 : ∫⁻ x, ENNReal.ofReal (lack Δ t x.1 (out (F.build x))) ∂(datum ((m + 1) * w)) ≤ ENNReal.ofReal (ε / 4) := by
-    have h3 := lintegral_map (μ := datum ((m + 1) * w)) hm F.measurable_build
-    rw [F.build_law hS] at h3
-    exact (le_of_eq h3.symm).trans hE1
-  have hm1 : Measurable fun x : Datum ((m + 1) * w) => ENNReal.ofReal (lack Δ t x.1 (out (F.build x))) := hm.comp F.measurable_build
-  calc ∫⁻ x, ENNReal.ofReal (lack Δ t x.1 (p.row u x)) ∂(datum ((m + 1) * w)) ≤
-      ∫⁻ x, (2 * ENNReal.ofReal (lack Δ t x.1 (out (F.build x))) +
-        2 * ENNReal.ofReal ((p.row u x - out (F.build x)) ⬝ᵥ (p.row u x - out (F.build x)))) ∂(datum ((m + 1) * w)) := by
-        refine lintegral_mono fun x => ?_
-        have h3 : 0 ≤ (p.row u x - out (F.build x)) ⬝ᵥ (p.row u x - out (F.build x)) := Finset.sum_nonneg fun i _ => mul_self_nonneg _
-        have h4 := lack_nonneg Δ t x.1 (out (F.build x))
-        rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by norm_num),
-          ← ENNReal.ofReal_add (by positivity) (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (lack_near Δ t x.1 _ _)
-    _ ≤ 2 * ENNReal.ofReal (ε / 4) + 2 * ENNReal.ofReal (ε / 4) := by
-        rw [lintegral_add_left (hm1.const_mul 2), lintegral_const_mul _ hm1, lintegral_const_mul' _ _ (by simp)]
-        gcongr
-    _ = ENNReal.ofReal ε := by
-        rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by positivity) (by positivity)]
-        congr 1; ring
+  have key (f : 𝕌 → (Fin r → ℝ) → ℝ) (hf : Measurable fun q : 𝕌 × (Fin r → ℝ) => f q.1 q.2) (h0 : ∀ s x, 0 ≤ f s x)
+      (h2 : ∀ s x y, f s x ≤ 2 * f s y + 2 * ((x - y) ⬝ᵥ (x - y))) {b : ℝ} (hb : 0 < b) (hmb : min (ε / 4) (c / 4) ≤ b)
+      (h3 : ∫⁻ q, ENNReal.ofReal (f q.1 (out q)) ∂(inputs (m + 1) S) ≤ ENNReal.ofReal b) :
+      ∫⁻ x, ENNReal.ofReal (f x.1 (p.row u x)) ∂(datum ((m + 1) * w)) ≤ ENNReal.ofReal (2 * b + 2 * b) := by
+    have hmf : Measurable fun q : Input r (m + 1) => f q.1 (out q) := hf.comp (measurable_fst.prodMk hout)
+    refine bound_split (G := fun x => f x.1 (out (F.build x))) (H := fun x => (p.row u x - out (F.build x)) ⬝ᵥ (p.row u x - out (F.build x)))
+      (hmf.comp F.measurable_build) (fun x => h0 _ _) (fun x => dot_nn _) (fun x => h2 _ _ _) hb.le hb.le ?_ (h1.trans (ENNReal.ofReal_le_ofReal hmb))
+    have h4 := lintegral_map (μ := datum ((m + 1) * w)) hmf.ennreal_ofReal F.measurable_build
+    rw [F.build_law hS] at h4
+    exact (le_of_eq h4.symm).trans h3
+  constructor
+  · refine (key (lack Δ t) (lack_meas Δ t) (lack_nonneg Δ t) (lack_near Δ t) (show 0 < ε / 4 by positivity) (min_le_left _ _)
+      (hE1.trans (ENNReal.ofReal_le_ofReal (min_le_left _ _)))).trans (ENNReal.ofReal_le_ofReal (by linarith))
+  · refine (key (fun _ => Band.beyond R) ((Band.measurable_beyond R).comp measurable_snd) (fun _ => Band.beyond_nonneg R) (fun _ => Band.beyond_le R)
+      (show 0 < c / 4 by positivity) (min_le_right _ _) hE2).trans (ENNReal.ofReal_le_ofReal (by linarith))
 end Multi
 #print axioms Multi.sketch

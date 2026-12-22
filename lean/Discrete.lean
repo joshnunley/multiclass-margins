@@ -105,7 +105,9 @@ theorem discrete (h0 : C.S 0 = 0) {u v η σ t t₀ : ℝ} (hu : 0 < u) (hv : v 
     (h2 : ∀ i : Fin N, Below (Y.res D (((i.1 + 1 : ℕ) : ℝ) / N)) (v • (1 - C.S (((i.1 + 1 : ℕ) : ℝ) / N)) + η • 1)) :
     ∃ E : Input r (N + 2) → Fin r → ℝ, Delayed (N + 2) (shrunk C σ N) (1 - shrunk C σ N 1) E ∧
       ∫⁻ p, ENNReal.ofReal (‖Δ.push t₀ (tint p.1) (toLp 2 (∑ j, p.2 j + u • E p))‖ ^ 2) ∂(inputs (N + 2) (shrunk C σ N)) ≤
-        ENNReal.ofReal ((1 - σ ^ 2) * r) := by
+        ENNReal.ofReal ((1 - σ ^ 2) * r) ∧
+      ∃ V : Input r (N + 2) → Ev r, Measurable V ∧ (inputs (N + 2) (shrunk C σ N)).map V = μ.map (fun ω => Y.B 1 ω + D ω) ∧
+        ∫⁻ p, ENNReal.ofReal (‖toLp 2 (∑ j, p.2 j + u • E p) - σ • V p‖ ^ 2) ∂(inputs (N + 2) (shrunk C σ N)) ≤ ENNReal.ofReal ((1 - σ ^ 2) * r) := by
   obtain ⟨hm, hL, hc⟩ := hD
   let P : Measure (Input r (N + 2)) := inputs (N + 2) (shrunk C σ N)
   let W : Walk (N + 1) (C.step N) (coin r) μ := Y.walk hN
@@ -242,11 +244,7 @@ theorem discrete (h0 : C.S 0 = 0) {u v η σ t t₀ : ℝ} (hu : 0 < u) (hv : v 
       rw [← lintegral_map (f := fun x : Fin r → ℝ => ENNReal.ofReal (x ⬝ᵥ x)) h7 ((measurable_pi_apply _).comp measurable_snd), h3,
         ← ofReal_integral_eq_lintegral_ofReal h6 (Eventually.of_forall fun x => (Finset.sum_nonneg fun i _ => mul_self_nonneg (x i) : 0 ≤ x ⬝ᵥ x)), h5]
       simp
-    rw [← hlast]
-    refine lintegral_mono_ae ?_
-    filter_upwards [hcone] with p hp
-    refine ENNReal.ofReal_le_ofReal ?_
-    have e1 : (toLp 2 (∑ j, p.2 j + u • E p) : Ev r) = σ • (W'.sum p + w' (N + 1) p) + toLp 2 (p.2 (Fin.last (N + 1))) := by
+    have e1 (p : Input r (N + 2)) : (toLp 2 (∑ j, p.2 j + u • E p) : Ev r) = σ • (W'.sum p + w' (N + 1) p) + toLp 2 (p.2 (Fin.last (N + 1))) := by
       have a1 : W'.sum p = σ⁻¹ • ∑ j : Fin (N + 1), (toLp 2 (p.2 j.castSucc) : Ev r) := by
         rw [Walk.sum, Finset.sum_range, Finset.smul_sum]
         refine Finset.sum_congr rfl fun j _ => ?_
@@ -255,14 +253,42 @@ theorem discrete (h0 : C.S 0 = 0) {u v η σ t t₀ : ℝ} (hu : 0 < u) (hv : v 
       rw [a1, a2, Fin.sum_univ_castSucc, smul_add, smul_smul, mul_inv_cancel₀ hσ.ne', one_smul, WithLp.toLp_add, WithLp.toLp_add, WithLp.toLp_sum]
       rw [WithLp.toLp_smul, WithLp.toLp_ofLp]
       abel
-    have h3 : σ • (W'.sum p + w' (N + 1) p) ∈ Δ.cone (tint p.1) t₀ := fun j hj => by
-      rw [real_inner_smul_left]; exact ht.trans (mul_le_mul_of_nonneg_left (hp j hj) hσ.le)
-    have h4 := Δ.push_least h3 (toLp 2 (∑ j, p.2 j + u • E p))
-    have h5 : ‖σ • (W'.sum p + w' (N + 1) p) - toLp 2 (∑ j, p.2 j + u • E p)‖ ^ 2 = p.2 (Fin.last (N + 1)) ⬝ᵥ p.2 (Fin.last (N + 1)) := by
-      rw [e1, sub_add_cancel_left, norm_neg, EuclideanSpace.norm_sq_eq]
+    have hVm : Measurable fun p => W'.sum p + w' (N + 1) p := by
+      have h3 : (fun p => W'.sum p + w' (N + 1) p) = (fun z : Rec (Ev (r + 1)) r (N + 1) => total z + ct (N + 1) z) ∘ W'.build (N + 1) (N + 1 + 1) w' := by
+        funext p
+        show _ = total (W'.build (N + 1) (N + 1 + 1) w' p) + ct (N + 1) (W'.build (N + 1) (N + 1 + 1) w' p)
+        rw [W'.total_build, W'.build_ct w' le_rfl]
+      rw [h3]
+      exact (total_cont.add (ct_cont _)).measurable.comp hB'
+    refine ⟨?_, fun p => W'.sum p + w' (N + 1) p, ?_, ?_, ?_⟩
+    · rw [← hlast]
+      refine lintegral_mono_ae ?_
+      filter_upwards [hcone] with p hp
+      refine ENNReal.ofReal_le_ofReal ?_
+      have h3 : σ • (W'.sum p + w' (N + 1) p) ∈ Δ.cone (tint p.1) t₀ := fun j hj => by
+        rw [real_inner_smul_left]; exact ht.trans (mul_le_mul_of_nonneg_left (hp j hj) hσ.le)
+      have h4 := Δ.push_least h3 (toLp 2 (∑ j, p.2 j + u • E p))
+      have h5 : ‖σ • (W'.sum p + w' (N + 1) p) - toLp 2 (∑ j, p.2 j + u • E p)‖ ^ 2 = p.2 (Fin.last (N + 1)) ⬝ᵥ p.2 (Fin.last (N + 1)) := by
+        rw [e1 p, sub_add_cancel_left, norm_neg, EuclideanSpace.norm_sq_eq]
+        exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs, sq]
+      rw [h5] at h4
+      linarith [sq_nonneg ‖σ • (W'.sum p + w' (N + 1) p) - Δ.near t₀ (tint p.1) (toLp 2 (∑ j, p.2 j + u • E p))‖]
+    · exact hVm
+    · have h3 : (fun p => W'.sum p + w' (N + 1) p) = (fun z : Rec (Ev (r + 1)) r (N + 1) => total z + ct (N + 1) z) ∘ W'.build (N + 1) (N + 1 + 1) w' := by
+        funext p
+        show _ = total (W'.build (N + 1) (N + 1 + 1) w' p) + ct (N + 1) (W'.build (N + 1) (N + 1 + 1) w' p)
+        rw [W'.total_build, W'.build_ct w' le_rfl]
+      have h4 : (fun ω => Y.B 1 ω + D ω) = (fun z : Rec (Ev (r + 1)) r (N + 1) => total z + ct (N + 1) z) ∘ W.build (N + 1) (N + 1 + 1) w := by
+        funext ω
+        show _ = total (W.build (N + 1) (N + 1 + 1) w ω) + ct (N + 1) (W.build (N + 1) (N + 1 + 1) w ω)
+        rw [W.total_build, W.build_ct w le_rfl, hwD, Y.walk_sum hN]
+      have h5 : Measurable fun z : Rec (Ev (r + 1)) r (N + 1) => total z + ct (N + 1) z := (total_cont.add (ct_cont _)).measurable
+      rw [h3, h4, ← Measure.map_map h5 hB', ← Measure.map_map h5 hB, hlaw]
+    · rw [← hlast]
+      refine le_of_eq (lintegral_congr fun p => ?_)
+      rw [e1 p, add_sub_cancel_left, EuclideanSpace.norm_sq_eq]
+      congr 1
       exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs, sq]
-    rw [h5] at h4
-    linarith [sq_nonneg ‖σ • (W'.sum p + w' (N + 1) p) - Δ.near t₀ (tint p.1) (toLp 2 (∑ j, p.2 j + u • E p))‖]
 theorem below_small {A : Mt r} (hA : A.PosSemidef) {ε : ℝ} (h : A.trace ≤ ε / (r ^ 2 + 1)) (hε : 0 ≤ ε) : Below A (ε • 1) := fun M hM => by
   have h1 := (le_abs_self _).trans (trace_small hM (E := A) fun a b => (entry_le hA a b).trans h)
   rw [Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul]
@@ -270,32 +296,5 @@ theorem below_small {A : Mt r} (hA : A.PosSemidef) {ε : ℝ} (h : A.trace ≤ �
   rw [mul_div_assoc', div_le_iff₀ (by positivity)]
   nlinarith
 
-/-- **Below the threshold the published prediction problem has displacements that almost meet the margin.** -/
-theorem reach (hr : 0 < r) (Z : Paths r) {u t₀ : ℝ} (hu : 0 < u) (h : deltaRes Δ hr Z t₀ < u ^ 2) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (m : ℕ) (S : ℕ → Mt r) (E : Input r (m + 1) → Fin r → ℝ), Schedule (m + 1) S ∧ Delayed (m + 1) S (1 - S 1) E ∧
-      ∫⁻ p, ENNReal.ofReal (‖Δ.push t₀ (tint p.1) (toLp 2 (∑ j, p.2 j + u • E p))‖ ^ 2) ∂(inputs (m + 1) S) ≤ ENNReal.ofReal ε := by
-  obtain ⟨t, ht, ht1⟩ : ∃ t, t₀ < t ∧ deltaRes Δ hr Z t < u ^ 2 := by
-    have h1 : ∀ᶠ t in 𝓝[>] t₀, deltaRes Δ hr Z t < u ^ 2 :=
-      nhdsWithin_le_nhds ((deltaRes_curve Δ hr Z).1.continuousAt.eventually (gt_mem_nhds h))
-    obtain ⟨t, a, b⟩ := (h1.and self_mem_nhdsWithin).exists
-    exact ⟨t, b, a⟩
-  obtain ⟨σ, hσ, hσ1, h2, h3⟩ : ∃ σ : ℝ, 0 < σ ∧ σ < 1 ∧ t₀ ≤ σ * t ∧ (1 - σ ^ 2) * r ≤ ε := by
-    have c1 : Continuous fun σ : ℝ => σ * t := by fun_prop
-    have c2 : Continuous fun σ : ℝ => (1 - σ ^ 2) * (r:ℝ) := by fun_prop
-    have h1 : ∀ᶠ σ in 𝓝[<] (1:ℝ), t₀ < σ * t := nhdsWithin_le_nhds (c1.continuousAt.eventually (lt_mem_nhds (by simpa using ht)))
-    have h2 : ∀ᶠ σ in 𝓝[<] (1:ℝ), (1 - σ ^ 2) * (r:ℝ) < ε := nhdsWithin_le_nhds (c2.continuousAt.eventually (gt_mem_nhds (by simpa using hε)))
-    have h3 : ∀ᶠ σ in 𝓝[<] (1:ℝ), 0 < σ := nhdsWithin_le_nhds (lt_mem_nhds one_pos)
-    obtain ⟨σ, ⟨⟨a, b⟩, c⟩, d⟩ := (((h1.and h2).and h3).and self_mem_nhdsWithin).exists
-    exact ⟨σ, c, d, a.le, b.le⟩
-  have hs : σ ^ 2 < 1 := by nlinarith
-  have hs' : 0 < (1 - σ ^ 2) / 2 := by linarith
-  obtain ⟨C, hC⟩ := res_balanced Δ hr Z ht1
-  obtain ⟨N, hN, hmesh⟩ := clock_small C.1 (show 0 < (1 - σ ^ 2) / 2 / (r ^ 2 + 1) by positivity)
-  obtain ⟨D, hD, hD1, hD2⟩ := hC (s := fun i : Fin N => ((i.1 + 1 : ℕ) : ℝ) / N)
-    (fun i => ⟨by positivity, (frac_mem hN (Nat.succ_le_of_lt i.2)).2⟩) (u ^ 2 * ((1 - σ ^ 2) / 2)) (by positivity)
-  obtain ⟨E, hE, hE1⟩ := discrete Δ (Z.flow C) C.2 (v := u ^ 2) hu le_rfl hσ hs.le
-    (mul_le_of_le_one_left (by positivity) hs.le) h2 hN
-    (fun k hk => below_small (C.1.mono _ _ (frac_mem hN hk.le).1 (frac_mono N (Nat.le_succ k)) (frac_mem hN hk).2) (hmesh N le_rfl k hk) hs'.le) hD hD1 hD2
-  exact ⟨N + 1, shrunk C.1 σ N, E, shrunk_schedule C.2 hN hs.le, hE, hE1.trans (ENNReal.ofReal_le_ofReal h3)⟩
 end Multi
-#print axioms Multi.reach
+#print axioms Multi.discrete
