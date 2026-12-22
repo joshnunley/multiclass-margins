@@ -129,6 +129,7 @@ MODULE Bands.RowCorrection 19
 MODULE Fitting 21
 MODULE Random 31
 MODULE Above 44
+MODULE Angle 29
 MODULE LowerRes 21
 MODULE Separate 6
 MODULE Balance 23
@@ -262,26 +263,36 @@ MODULE Ledger 20
 MODULE Preface 35
 MODULE Failure 16
 MODULE Calm 5
-MODULE Survey 62
-MODULE Reduce 16
-MODULE Classes 10
-MODULE Cone 34
-MODULE Convex 31
-MODULE Cooling 27
-MODULE Pair 25
-MODULE Terminal 24
-MODULE Cubic 27
-MODULE Derivative 5
-MODULE Gain 8
-MODULE Separation 28
-MODULE Grid 25
 MODULE Haar 5
-MODULE Isotropic 27
+MODULE Uniform 21
+MODULE Mehler 29
+MODULE Twin 28
+MODULE Gain 8
+MODULE Tilt 13
+MODULE Facing 22
+MODULE Flag 45
+MODULE Spread 7
+MODULE Reweight 16
+MODULE Moment 18
+MODULE Convex 31
 MODULE ResCubic 29
 MODULE Order 11
 MODULE Reciprocal 44
 MODULE Rare 12
 MODULE Rarity 75
+MODULE Capacity 26
+MODULE Survey 62
+MODULE Reduce 16
+MODULE Classes 10
+MODULE Cone 34
+MODULE Cooling 27
+MODULE Pair 25
+MODULE Terminal 24
+MODULE Cubic 27
+MODULE Derivative 5
+MODULE Separation 28
+MODULE Grid 25
+MODULE Isotropic 27
 MODULE Weight 10
 MODULE Second 2
 MODULE SeparationCost 28
@@ -290,4 +301,4 @@ MODULE Upper 8
 MODULE Vertices 2
 MODULE All 0
 AXIOMS Classical.choice Quot.sound propext
-PASS 291 modules, 7320 constants, 5686 theorems, 77987 constants reached
+PASS 302 modules, 7574 constants, 5911 theorems, 78406 constants reached

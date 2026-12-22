@@ -168,4 +168,24 @@ Multi.all_ge_tail reaches 336 project constants including itself
     Multi.all_ge_tail -> Multi.tail
     NO ROUTE to Multi.PressureFormula
     NO ROUTE to Multi.Confinement
+Multi.fit_chance reaches 40 project constants including itself
+    Multi.fit_chance -> Multi.data_prod
+    Multi.fit_chance -> Multi.square_swap
+    Multi.fit_chance -> Multi.positive_chance
+    NO ROUTE to Multi.PressureFormula
+Multi.all_le_tail reaches 710 project constants including itself
+    Multi.all_le_tail -> Multi.frame_moment
+    Multi.all_le_tail -> Multi.frame_moment -> Multi.reweight
+    Multi.all_le_tail -> Multi.frame_moment -> Multi.flag_small
+    Multi.all_le_tail -> Multi.frame_moment -> Multi.meet_paid
+    Multi.all_le_tail -> Multi.fit_chance
+    Multi.all_le_tail -> Multi.unrestricted
+    Multi.all_le_tail -> Multi.PressureTheorem
+    NO ROUTE to Multi.Simulation
+    NO ROUTE to Multi.Confinement
+Multi.all_lt_res reaches 856 project constants including itself
+    Multi.all_lt_res -> Multi.all_le_tail
+    Multi.all_lt_res -> Multi.res_ge_tail
+    NO ROUTE to Multi.Simulation
+    NO ROUTE to Multi.Confinement
 Proof dependency routes passed.

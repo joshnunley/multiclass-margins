@@ -413,6 +413,17 @@ Multi.paths_exist : ∀ (r : ℕ), Nonempty (Multi.Paths r)
     2 * (5 + 8 * ↑r) ≤ Real.log a →
       Multi.tail a / (Real.log a + Real.log (Real.log a) + 1 + 4 * (5 + 8 * ↑r)) ≤ Multi.deltaAll Δ hr W (-(√2 * a))
 'Multi.all_ge_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.all_le_tail : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (W : Projection.Law.Systems r (Multi.coin r)),
+  Multi.PressureTheorem r →
+    ∃ C,
+      ∀ᶠ (a : ℝ) in Filter.atTop,
+        0 < Real.log a + Real.log (Real.log a) - C ∧
+          Multi.deltaAll Δ hr W (-(√2 * a)) ≤ Multi.tail a / (Real.log a + Real.log (Real.log a) - C)
+'Multi.all_le_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.all_lt_res : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (W : Projection.Law.Systems r (Multi.coin r)),
+  Multi.PressureTheorem r →
+    ∀ (Z : Multi.Paths r), ∀ᶠ (t : ℝ) in Filter.atBot, Multi.deltaAll Δ hr W t < Multi.deltaRes Δ hr Z t
+'Multi.all_lt_res' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Multi.haar_frame : ∀ {d r : ℕ} [inst : MeasurableSpace (Matrix (Fin d) (Fin d) ℝ)]
   [BorelSpace (Matrix (Fin d) (Fin d) ℝ)] [inst : MeasurableSpace (Matrix (Fin d) (Fin r) ℝ)]
   [BorelSpace (Matrix (Fin d) (Fin r) ℝ)],
@@ -421,6 +432,51 @@ Multi.paths_exist : ∀ (r : ℕ), Nonempty (Multi.Paths r)
 @Multi.survey_exists : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {n d w r : ℕ} (P : Access.Procedure Ω n d w r)
   (m : ℕ), ∃ S, ∀ (ω : Ω) (X : Matrix (Fin n) (Fin d) ℝ), S.output (m * (n * w + d * w)) ω X = P.output m ω X
 'Multi.survey_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.flag_small : ∀ {r : ℕ} {v : Fin r → Projection.Law.Ev r},
+  LinearIndependent ℝ v →
+    (∀ (j : Fin r), ‖v j‖ = 1) →
+      ∃ D,
+        1 ≤ D ∧
+          ∀ {d s : ℕ},
+            r + s + 1 = d →
+              ∀ [inst : MeasurableSpace (Matrix (Fin d) (Fin r) ℝ)] [BorelSpace (Matrix (Fin d) (Fin r) ℝ)]
+                {σ : MeasureTheory.Measure (Matrix (Fin d) (Fin r) ℝ)} [MeasureTheory.IsProbabilityMeasure σ],
+                Projection.Rotation.Invariant σ →
+                  ∀ (u : Fin r → Projection.Law.Ev d),
+                    (∀ (j : Fin r), ‖u j‖ = 1) →
+                      ∀ (S : Finset (Fin r)),
+                        ∫⁻ (U : Matrix (Fin d) (Fin r) ℝ),
+                            ∏ j ∈ S, (ENNReal.ofReal √(1 - inner ℝ (Multi.app U (v j)) (u j) ^ 2))⁻¹ ^ s ∂σ ≤
+                          ↑D ^ d
+'Multi.flag_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.fit_chance : ∀ {r : ℕ} (Δ : Multi.Simplex r) {n d : ℕ} [inst : MeasurableSpace (Matrix (Fin d) (Fin r) ℝ)]
+  [BorelSpace (Matrix (Fin d) (Fin r) ℝ)] {σ : MeasureTheory.Measure (Matrix (Fin d) (Fin r) ℝ)}
+  [MeasureTheory.IsProbabilityMeasure σ],
+  Projection.Rotation.Invariant σ →
+    ∀ {a : ℝ} {f : Fin (r + 1) → Projection.Law.Ev r → ℝ},
+      (∀ (l : Fin (r + 1)), Projection.Law.Bdd (f l)) →
+        (∀ (l : Fin (r + 1)) (y : Projection.Law.Ev r), 0 ≤ f l y) →
+          (∀ (l : Fin (r + 1)), ∀ y ∈ Multi.wide (Multi.normals Δ l) a, f l y = 0) →
+            (∀ (l : Fin (r + 1)),
+                ∫ (y : Projection.Law.Ev r), f l y ∂ProbabilityTheory.stdGaussian (Projection.Law.Ev r) = 1) →
+              ∀ {M : NNReal},
+                M ≠ 0 →
+                  (∀ (l : Fin (r + 1)),
+                      ∀ᵐ (V : Matrix (Fin d) (Fin r) ℝ) ∂σ,
+                        ∫⁻ (U : Matrix (Fin d) (Fin r) ℝ),
+                            ENNReal.ofReal
+                              (Real.exp
+                                (↑n *
+                                  (∫ (x : Projection.Law.Ev d),
+                                      f l (Multi.app U.transpose x) *
+                                        f l
+                                          (Multi.app V.transpose
+                                            x) ∂ProbabilityTheory.stdGaussian (Projection.Law.Ev d) -
+                                    1))) ∂σ ≤
+                          ↑M) →
+                    (↑((↑r + 1) * M))⁻¹ ≤
+                      (Multi.dataLaw r n d) {p | ∃ U, U.transpose * U = 1 ∧ Multi.fitsBy Δ (-(√2 * a)) p U}
+'Multi.fit_chance' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Multi.slack_exists : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (Z : Multi.Paths r) {t u : ℝ},
   0 ≤ u →
     u ^ 2 < Multi.deltaRes Δ hr Z t →
