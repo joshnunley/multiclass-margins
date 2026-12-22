@@ -1,14 +1,14 @@
 import All
 import Lean
 /-! Dependencies between theorems. Traverse references in declaration
-bodies inside the Multi namespace, including opaque theorem proofs.
+bodies inside the Multi and Simulate namespaces, including opaque theorem proofs.
 Type signatures alone are not traversed as separate dependencies. -/
 open Lean
 namespace Routes
 
 def localName (n : Name) : Bool :=
-  (`Multi).isPrefixOf n ||
-    (n.toString.startsWith "_private." && n.toString.contains "Multi.")
+  (`Multi).isPrefixOf n || (`Simulate).isPrefixOf n ||
+    (n.toString.startsWith "_private." && (n.toString.contains "Multi." || n.toString.contains "Simulate."))
 
 partial def routes (env : Environment) (root : Name) :
     Std.HashMap Name (List Name) := Id.run do
@@ -132,25 +132,33 @@ def tests : List (Name × List Name × List Name) :=
    (`Multi.both_classes,
     [`Multi.rows_meet,
      `Multi.survey_exists,
-     `Multi.few_questions], [`Multi.PressureFormula, `Multi.Simulation, `Multi.Confinement]),
+     `Multi.few_questions], [`Multi.PressureFormula, `Multi.Confinement]),
    (`Multi.products_miss,
     [`Multi.products_floor,
      `Multi.loss_floor,
      `Multi.no_chart,
-     `Multi.slack_exists], [`Multi.PressureFormula, `Multi.Simulation, `Multi.Confinement]),
+     `Multi.slack_exists], [`Multi.PressureFormula, `Multi.Confinement]),
    (`Multi.stable_miss,
     [`Multi.region_floor,
      `Multi.trim_exists,
      `Multi.unroll_traced,
-     `Multi.Confinement], [`Multi.PressureFormula, `Multi.Simulation]),
+     `Multi.Confinement], [`Multi.PressureFormula]),
    (`Multi.surveys_miss,
     [`Multi.products_floor,
      `Multi.shortfall_near,
-     `Multi.Simulation], [`Multi.PressureFormula, `Multi.Confinement]),
+     `Simulate.questions_by_products], [`Multi.PressureFormula, `Multi.Confinement]),
+   (`Simulate.questions_by_products,
+    [`Simulate.close,
+     `Simulate.norm_tail,
+     `Simulate.char_const,
+     `Simulate.Chain.error,
+     `Simulate.Setup.done,
+     `Simulate.Setup.replies_right,
+     `Simulate.Setup.read_eq], [`Multi.PressureFormula, `Multi.Confinement, `Multi.deltaRes]),
    (`Multi.all_le_res,
     [`Multi.unrestricted,
      `Multi.products_meet,
-     `Multi.haar_frame], [`Multi.Simulation, `Multi.Confinement]),
+     `Multi.haar_frame], [`Multi.Confinement]),
    (`Multi.res_eq_base, [`Multi.base_le_res], [`Multi.PressureFormula]),
    (`Multi.all_cubic, [`Multi.all_ge_cube], [`Multi.PressureFormula]),
    (`Multi.res_cubic, [`Multi.mild_spread], [`Multi.PressureFormula]),
@@ -165,8 +173,8 @@ def tests : List (Name × List Name × List Name) :=
      `Multi.meet_paid,
      `Multi.fit_chance,
      `Multi.unrestricted,
-     `Multi.PressureTheorem], [`Multi.Simulation, `Multi.Confinement]),
-   (`Multi.all_lt_res, [`Multi.all_le_tail, `Multi.res_ge_tail], [`Multi.Simulation, `Multi.Confinement])]
+     `Multi.PressureTheorem], [`Multi.Confinement]),
+   (`Multi.all_lt_res, [`Multi.all_le_tail, `Multi.res_ge_tail], [`Multi.Confinement])]
 
 set_option maxHeartbeats 2000000 in
 run_cmd do

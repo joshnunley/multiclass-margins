@@ -8,12 +8,11 @@ How large a margin can orthonormal score directions fit to independent uniform l
 
 ## What is proved
 
-Theorems 1 and 2 of the paper are proved in Lean from three hypotheses. The hypotheses stand for results that are proved on paper only. They are definitions in the Lean files and appear in every statement that uses them.
+Theorems 1 and 2 of the paper are proved in Lean from two hypotheses. The hypotheses stand for results that are proved on paper only. They are definitions in the Lean files and appear in every statement that uses them.
 
 | Hypothesis | What it says | Source |
 |---|---|---|
 | `PressureTheorem` | The pressure formula for a frame with independent uniform labels | Theorem 1 of [2612.05214](https://hexagonmath.org/abs/2612.05214) |
-| `Simulation` | $o(nd)$ scalar questions can be simulated by few matrix products | Theorem 10 of [Zhang and Sun](https://arxiv.org/abs/2612.24697) |
 | `Confinement` | The labelled outputs of stable procedures approach the laws of the prediction problem | First half of Lemma 3 of the paper, for the first restriction |
 
 | Claim in the paper | Lean | Needs |
@@ -26,7 +25,8 @@ Theorems 1 and 2 of the paper are proved in Lean from three hypotheses. The hypo
 | Theorem 1, unrestricted choice, both directions | `unrestricted` | `PressureTheorem` |
 | Theorem 1, restricted choice, success on every row with $O(\log n)$ products by one sequence that meets both restrictions | `both_classes` | nothing |
 | Theorem 1, failure for matrix products with $o(d)$ columns in total | `products_miss` | nothing |
-| Theorem 1, failure for $o(nd)$ scalar questions | `surveys_miss` | `Simulation` |
+| Theorem 1, failure for $o(nd)$ scalar questions | `surveys_miss` | nothing |
+| Few scalar questions about a Gaussian matrix can be replaced by few matrix products (Theorem 10 of [Zhang and Sun](https://arxiv.org/abs/2612.24697), without rates) | `Simulate.questions_by_products` | nothing |
 | Theorem 1, failure for stable procedures | `stable_miss` | `Confinement` |
 | Theorem 2, $p\,\alpha_{\rm res}=\Theta(1)$ | `res_le_tail`, `res_ge_tail` | nothing |
 | Theorem 2, $p\,\alpha_{\rm all}\le\log a+\log\log a+O(1)$ | `all_ge_tail` | nothing |
@@ -56,4 +56,4 @@ This compiles every module in a new directory with warnings as errors, follows e
 
 ## Who wrote this
 
-Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and wrote the 36 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and the thresholds in Lean (77 of the 113 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The three source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and wrote the 36 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and the thresholds in Lean (92 of the 128 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The exception is the simulation theorem of Zhang and Sun, for which Claude found and formalized a different proof. The three source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.

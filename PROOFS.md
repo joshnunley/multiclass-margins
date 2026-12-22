@@ -15,10 +15,9 @@ Section and equation numbers are those of *Multiclass separation at every real m
 ## Hypotheses
 
 * `PressureTheorem r` in [Order](lean/Order.lean) is Theorem 1 of the projection pursuit paper for uniform labels: for every invariant law on frames and all sizes with $n/d\to\alpha$, the normalized log integral of every bounded Lipschitz test converges almost surely to the variational formula. `unrestricted` needs it only for the given sizes, as `PressureFormula`.
-* `Simulation` in [Reduce](lean/Reduce.lean) is Theorem 10 of Zhang and Sun for procedures that return frames.
 * `Confinement r` in [Calm](lean/Calm.lean) is the first statement of Lemma 3 for stable procedures. It is stated with all tests that are 1-Lipschitz in the score and at most 1, for each label.
 
-Nothing else is assumed. The hypotheses are never combined with each other except in `either_class`, which puts the two restrictions in one statement.
+Nothing else is assumed. No statement uses both hypotheses.
 
 ## Section 2, the threshold formulas
 
@@ -32,7 +31,11 @@ Nothing else is assumed. The hypotheses are never combined with each other excep
 
 **Failure for matrix products.** The rows of a transcript give a law of increments and shifts of single rows ([Preface](lean/Preface.lean), [Roster](lean/Roster.lean), [Ledger](lean/Ledger.lean)). If its loss were small, a limit of such laws ([Course](lean/Course.lean), [Chart](lean/Chart.lean)) would give a displacement for every price ([Retrace](lean/Retrace.lean), [Refute](lean/Refute.lean)). `products_floor` in [Failure](lean/Failure.lean) is a bound at finite sizes: $m$ rounds of width $w$ with $(m+1)(w+1)\le\kappa d$ reach a small loss only with exponentially small probability, or when the labels are out of balance. `products_miss` is the limit. The labels may be any function of the seed with the uniform law, so a procedure knows them. No hypotheses are needed.
 
-**Failure for scalar questions.** `surveys_floor` and `surveys_miss` in [Reduce](lean/Reduce.lean) derive it from `products_floor` and `Simulation`. The bound allows $\kappa nd$ questions for a small constant $\kappa$, not only $o(nd)$.
+**Failure for scalar questions.** `surveys_floor` and `surveys_miss` in [Reduce](lean/Reduce.lean) derive it from `products_floor` and `Simulate.questions_by_products`. The bound allows $\kappa nd$ questions for a small constant $\kappa$, not only $o(nd)$. No hypotheses are needed.
+
+**Scalar questions by matrix products.** `Simulate.questions_by_products` in [Simulation](lean/Simulation.lean) is Theorem 10 of [Zhang and Sun](https://arxiv.org/abs/2612.24697) without explicit rates. For $n+d\le C_0N$, a procedure with its own coins and at most $\varepsilon N$ rounds, each with one forward and one backward product with a single vector, on a Gaussian matrix finds the exact answers to any $\kappa N^2$ adaptive scalar questions about a second Gaussian matrix. The operator norm of the difference of the two matrices is at most $\varepsilon\sqrt N$, except with exponentially small probability. The statement does not mention margins or frames, so that other papers can use it. `survey_by_products` in [Reduce](lean/Reduce.lean) is the form for procedures that return frames.
+
+The proof differs from the published one. A machine answers the questions from its own coins and keeps the projection onto what is known ([State](lean/State.lean), [Walk](lean/Walk.lean)). When a row or column direction becomes known too well, it reveals that direction by one product ([Pick](lean/Pick.lean)). [Inv](lean/Inv.lean) and [Moves](lean/Moves.lean) keep the known variance in every direction small and bound the number of products. Both matrices are sums of the same coins with adaptive coefficients ([Adaptive](lean/Adaptive.lean)), and the variance of their difference has an exact formula ([Chain](lean/Chain.lean), [Couple](lean/Couple.lean)). The operator norm is bounded with exponential moments and a random rounding of the two test vectors to a grid ([Rounding](lean/Rounding.lean), [Opnorm](lean/Opnorm.lean), [Cover](lean/Cover.lean)). [Protocol](lean/Protocol.lean) writes the machine as a procedure with matrix products.
 
 **Failure for stable procedures.** `region_floor` in [Room](lean/Room.lean) proves, with no hypotheses, that below the threshold every law of the prediction problem has a loss above one fixed level, however many steps it has. The paper gets this from compactness of the closure. The Lean proof cuts large displacements at a bounded level instead ([Trim](lean/Trim.lean), [Unroll](lean/Unroll.lean)). `stable_miss` in [Calm](lean/Calm.lean) combines it with `Confinement`.
 
@@ -74,4 +77,4 @@ These prove single steps from stated inputs.
 * The results above use [Trial](lean/Trial.lean) for costs as squared norms, [Normal](lean/Normal.lean), [Wall](lean/Wall.lean) and [Completion](lean/Completion.lean) for projections and wall crossings, and [Reciprocal](lean/Reciprocal.lean), [Rare](lean/Rare.lean) and [Soft](lean/Soft.lean) for rare violations.
 * They do not use [Cone](lean/Cone.lean), [Cooling](lean/Cooling.lean), [Separation](lean/Separation.lean) and [Grid](lean/Grid.lean), or [Derivative](lean/Derivative.lean), [Smooth](lean/Smooth.lean), [Isotropic](lean/Isotropic.lean), [Upper](lean/Upper.lean), [Pair](lean/Pair.lean), [Terminal](lean/Terminal.lean) and [Cubic](lean/Cubic.lean), which prove the cubic bounds given Gaussian estimates.
 
-[checks/Routes.lean](checks/Routes.lean) lists selected dependencies between theorems, including dependencies that must be absent. For example, `products_miss` reaches none of the three hypotheses, and `all_le_tail` reaches only `PressureTheorem`.
+[checks/Routes.lean](checks/Routes.lean) lists selected dependencies between theorems, including dependencies that must be absent. For example, `products_miss` and `surveys_miss` reach neither of the two hypotheses, and `all_le_tail` reaches only `PressureTheorem`.

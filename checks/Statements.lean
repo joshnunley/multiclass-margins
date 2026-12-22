@@ -1,6 +1,6 @@
 import All
-/-! The main results as Lean states them, with the axioms behind each one. Hypotheses that stand for theorems of other
-papers are the definitions `PressureTheorem`, `Simulation` and `Confinement`. -/
+/-! The main results as Lean states them, with the axioms behind each one. Hypotheses that stand for results
+proved on paper only are the definitions `PressureTheorem` and `Confinement`. -/
 set_option linter.hashCommand false
 
 -- the setting
@@ -21,7 +21,6 @@ set_option linter.hashCommand false
 -- hypotheses that are not proved here
 #print Multi.PressureFormula
 #print Multi.PressureTheorem
-#print Multi.Simulation
 #print Multi.Confinement
 
 -- the thresholds
@@ -73,6 +72,10 @@ set_option linter.hashCommand false
 #print axioms Multi.products_floor
 #check @Multi.products_miss
 #print axioms Multi.products_miss
+#check @Simulate.questions_by_products
+#print axioms Simulate.questions_by_products
+#check @Multi.survey_by_products
+#print axioms Multi.survey_by_products
 #check @Multi.surveys_floor
 #print axioms Multi.surveys_floor
 #check @Multi.surveys_miss
