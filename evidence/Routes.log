@@ -107,7 +107,8 @@ Multi.Rare.upper_load reaches 3 project constants including itself
     Multi.Rare.upper_load -> Multi.Rare.missing
     Multi.Rare.upper_load -> Multi.Rare.price_volume
     NO ROUTE to Multi.Rare.comparison
-Multi.unrestricted reaches 442 project constants including itself
+Multi.unrestricted reaches 450 project constants including itself
+    Multi.unrestricted -> Multi.pressure_formula
     Multi.unrestricted -> Multi.loss_below
     Multi.unrestricted -> Multi.fit_above
     Multi.unrestricted -> Multi.fit_above -> Multi.fit_labels -> Multi.fit_step -> Multi.targets' -> Multi.targets -> Multi.carry
@@ -117,27 +118,36 @@ Multi.both_classes reaches 472 project constants including itself
     Multi.both_classes -> Multi.products_meet -> Multi.rows_meet
     Multi.both_classes -> Multi.survey_exists
     Multi.both_classes -> Multi.few_questions
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
-Multi.products_miss reaches 550 project constants including itself
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
+Multi.products_miss reaches 564 project constants including itself
     Multi.products_miss -> Multi.products_floor
     Multi.products_miss -> Multi.products_floor -> Multi.loss_floor
     Multi.products_miss -> Multi.products_floor -> Multi.loss_floor -> Multi.no_chart
     Multi.products_miss -> Multi.products_floor -> Multi.loss_floor -> Multi.slack_exists
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
-Multi.stable_miss reaches 580 project constants including itself
-    Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor
-    Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor -> Multi.trim_exists
-    Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor -> Multi.mend_traced -> Multi.unroll_traced
-    Multi.stable_miss -> Multi.Confinement
-    NO ROUTE to Multi.PressureFormula
-Multi.surveys_miss reaches 1149 project constants including itself
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
+Multi.stable_miss reaches 701 project constants including itself
+    Multi.stable_miss -> Multi.planted
+    Multi.stable_miss -> Multi.planted -> Multi.tree_rows
+    Multi.stable_miss -> Multi.planted -> Multi.tree_rows -> Multi.tree_test
+    Multi.stable_miss -> Multi.planted -> Multi.no_draft
+    Multi.stable_miss -> Multi.planted -> Multi.loose_floor
+    Multi.stable_miss -> Multi.planted -> Multi.loose_floor -> Multi.trim_exists
+    Multi.stable_miss -> Multi.planted -> Multi.loose_floor -> Multi.mend_traced -> Multi.unroll_traced
+    Multi.stable_miss -> Multi.share_small -> Multi.share_prob
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Simulate.questions_by_products
+Multi.either_class reaches 1366 project constants including itself
+    Multi.either_class -> Multi.stable_miss
+    Multi.either_class -> Multi.surveys_miss
+    NO ROUTE to Multi.pressure_formula
+Multi.surveys_miss reaches 1163 project constants including itself
     Multi.surveys_miss -> Multi.surveys_floor -> Multi.products_floor
     Multi.surveys_miss -> Multi.surveys_floor -> Multi.shortfall_near
     Multi.surveys_miss -> Multi.surveys_floor -> Multi.survey_by_products -> Simulate.questions_by_products
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
 Simulate.questions_by_products reaches 576 project constants including itself
     Simulate.questions_by_products -> Simulate.close
     Simulate.questions_by_products -> Simulate.close -> Simulate.norm_tail
@@ -146,51 +156,51 @@ Simulate.questions_by_products reaches 576 project constants including itself
     Simulate.questions_by_products -> Simulate.Setup.read_eq -> Simulate.Setup.answers -> Simulate.Setup.done
     Simulate.questions_by_products -> Simulate.Setup.read_eq -> Simulate.Setup.replies_right
     Simulate.questions_by_products -> Simulate.Setup.read_eq
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
     NO ROUTE to Multi.deltaRes
-Multi.all_le_res reaches 608 project constants including itself
+Multi.all_le_res reaches 612 project constants including itself
     Multi.all_le_res -> Multi.unrestricted
     Multi.all_le_res -> Multi.products_meet
     Multi.all_le_res -> Multi.haar_frame
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.tree_rows
 Multi.res_eq_base reaches 355 project constants including itself
     Multi.res_eq_base -> Multi.base_le_res
-    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.pressure_formula
 Multi.all_cubic reaches 411 project constants including itself
     Multi.all_cubic -> Multi.all_ge_cube
-    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.pressure_formula
 Multi.res_cubic reaches 478 project constants including itself
     Multi.res_cubic -> Multi.res_le_bent -> Multi.bent_cost -> Multi.bent_spread -> Multi.mild_spread
-    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.pressure_formula
 Multi.res_ge_tail reaches 410 project constants including itself
     Multi.res_ge_tail -> Multi.tail
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
 Multi.res_le_tail reaches 375 project constants including itself
     Multi.res_le_tail -> Multi.corr_le_tail
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
 Multi.all_ge_tail reaches 336 project constants including itself
     Multi.all_ge_tail -> Multi.tail
-    NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
 Multi.fit_chance reaches 40 project constants including itself
     Multi.fit_chance -> Multi.data_prod
     Multi.fit_chance -> Multi.square_swap
     Multi.fit_chance -> Multi.positive_chance
-    NO ROUTE to Multi.PressureFormula
-Multi.all_le_tail reaches 710 project constants including itself
+    NO ROUTE to Multi.pressure_formula
+Multi.all_le_tail reaches 715 project constants including itself
     Multi.all_le_tail -> Multi.frame_moment
     Multi.all_le_tail -> Multi.frame_moment -> Multi.reweight
     Multi.all_le_tail -> Multi.frame_moment -> Multi.flag_small
     Multi.all_le_tail -> Multi.frame_moment -> Multi.meet_paid
     Multi.all_le_tail -> Multi.fit_chance
     Multi.all_le_tail -> Multi.unrestricted
-    Multi.all_le_tail -> Multi.PressureTheorem
-    NO ROUTE to Multi.Confinement
-Multi.all_lt_res reaches 856 project constants including itself
+    Multi.all_le_tail -> Multi.unrestricted -> Multi.pressure_formula
+    NO ROUTE to Multi.tree_rows
+Multi.all_lt_res reaches 861 project constants including itself
     Multi.all_lt_res -> Multi.all_le_tail
     Multi.all_lt_res -> Multi.res_ge_tail
-    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.tree_rows
 Proof dependency routes passed.
