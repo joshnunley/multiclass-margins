@@ -59,7 +59,7 @@ theorem aims_energy (t R : ℝ) {n : ℕ} (hn : 0 < n) (ω : Fin n → 𝕌) (M 
   have h8 := mul_le_mul_of_nonneg_right hI (show 0 ≤ 4 * R ^ 2 by positivity)
   linarith
 
-theorem cone_near {l : Fin (r + 1)} {s t a : ℝ} (hst : t + 2 * a * √2 ≤ s) {x y : Ev r} (hy : y ∈ Δ.cone l s) (h : ‖x - y‖ ≤ 2 * a) : x ∈ Δ.cone l t := fun j hj => by
+theorem cone_slack {l : Fin (r + 1)} {s t a : ℝ} (hst : t + 2 * a * √2 ≤ s) {x y : Ev r} (hy : y ∈ Δ.cone l s) (h : ‖x - y‖ ≤ 2 * a) : x ∈ Δ.cone l t := fun j hj => by
   have h1 := hy j hj
   have h2 := abs_real_inner_le_norm (x - y) (Δ.dir l j)
   rw [Δ.dir_norm hj, inner_sub_left] at h2
@@ -153,6 +153,6 @@ theorem rows_meet (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : delta
     refine (aims_energy Δ s R (hg.pos k) x.1 M a1' a2' I hI).trans (mul_le_mul_of_nonneg_right ?_ hn'.le)
     linarith) h5 (L k) (Nat.le_ceil _)
   rw [Band.pursue_output]
-  exact cone_near Δ hst (Δ.near_mem (t := s) (l := tint (x.1 i)) (toLp 2 (M i))) (h6.2.1 i)
+  exact cone_slack Δ hst (Δ.near_mem (t := s) (l := tint (x.1 i)) (toLp 2 (M i))) (h6.2.1 i)
 end Multi
 #print axioms Multi.rows_meet
