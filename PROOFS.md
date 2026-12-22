@@ -55,7 +55,17 @@ Here $a>0$, $t=-\sqrt2\,a$ and `tail a` is $p=\mathbb P\{N(0,1)>a\}$.
 * `res_ge_tail` in [Rarity](lean/Rarity.lean) proves $\delta_{\rm res}(t)\ge p/(306k)$ for $a\ge1$, with [Rank](lean/Rank.lean) for the rank one prices.
 * `all_ge_tail` in [Load](lean/Load.lean) proves $p\,\alpha_{\rm all}(t)\le\log a+\log\log a+1+4(8k-3)$ once $\log a\ge2(8k-3)$, with [Soften](lean/Soften.lean) for the price.
 
-**The opposite bound for $\alpha_{\rm all}$ is not proved in Lean.** The paper proves it by a second moment on frames. The modules of v1.0.0 check these parts of that argument, each from stated inputs: the determinant bound ([Determinant](lean/Determinant.lean), [Basis](lean/Basis.lean)), the scalar overlap estimate behind equation (15) ([Overlap](lean/Overlap.lean)), the exponent of the weights ([Weight](lean/Weight.lean)), the second moment inequality ([Second](lean/Second.lean)) and the final comparison ([SeparationCost](lean/SeparationCost.lean)). The law of the overlap of two frames, the integral over it and the construction of the weights are on paper only. So the factor of order $\log a$ between the two capacities, and $\delta_{\rm all}<\delta_{\rm res}$ at very negative margins, are not proved in Lean.
+* `all_le_tail` in [Capacity](lean/Capacity.lean) proves $p\,\alpha_{\rm all}(t)\ge\log a+\log\log a-C$ for all large $a$, from `PressureTheorem`. `all_lt_res` then gives $\delta_{\rm all}(t)<\delta_{\rm res}(t)$ for all sufficiently negative $t$.
+
+The proof of `all_le_tail` is a second moment over a uniform frame, as in the paper, with these steps.
+
+1. [Uniform](lean/Uniform.lean) and [Flag](lean/Flag.lean) write a uniform frame as the Gram–Schmidt frame of Gaussian columns. With [Angle](lean/Angle.lean), `flag_small` bounds a moment of the inverse sines between several images of fixed vectors and prescribed vectors. It takes the place of the density of the overlap of two frames.
+2. [Tilt](lean/Tilt.lean) and [Reweight](lean/Reweight.lean) build bounded weights that vanish off the cone and have mean one and no first moments. The indicator of the cone is changed on the unit ball only. By the Mehler kernel ([Mehler](lean/Mehler.lean), [Twin](lean/Twin.lean)), their correlation under two frames is of second order in a small overlap.
+3. `meet_paid` in [Facing](lean/Facing.lean) is the scalar estimate at large overlaps, from [Overlap](lean/Overlap.lean).
+4. `frame_moment` in [Moment](lean/Moment.lean) bounds the second moment over pairs of frames by a constant that does not depend on the dimension, with [Spread](lean/Spread.lean) for small overlaps.
+5. `fit_chance` turns this into a lower bound on the probability that some frame fits every row. `unrestricted` says that this probability tends to zero below the threshold.
+
+Of the modules of v1.0.0, this proof uses only [Overlap](lean/Overlap.lean). [Determinant](lean/Determinant.lean), [Basis](lean/Basis.lean), [Weight](lean/Weight.lean), [Second](lean/Second.lean) and [SeparationCost](lean/SeparationCost.lean) check steps of the written argument from stated inputs.
 
 ## The other modules of v1.0.0
 
@@ -64,4 +74,4 @@ These prove single steps from stated inputs.
 * The results above use [Trial](lean/Trial.lean) for costs as squared norms, [Normal](lean/Normal.lean), [Wall](lean/Wall.lean) and [Completion](lean/Completion.lean) for projections and wall crossings, and [Reciprocal](lean/Reciprocal.lean), [Rare](lean/Rare.lean) and [Soft](lean/Soft.lean) for rare violations.
 * They do not use [Cone](lean/Cone.lean), [Cooling](lean/Cooling.lean), [Separation](lean/Separation.lean) and [Grid](lean/Grid.lean), or [Derivative](lean/Derivative.lean), [Smooth](lean/Smooth.lean), [Isotropic](lean/Isotropic.lean), [Upper](lean/Upper.lean), [Pair](lean/Pair.lean), [Terminal](lean/Terminal.lean) and [Cubic](lean/Cubic.lean), which prove the cubic bounds given Gaussian estimates.
 
-[checks/Routes.lean](checks/Routes.lean) lists selected dependencies between theorems, including dependencies that must be absent. For example, `products_miss` reaches none of the three hypotheses.
+[checks/Routes.lean](checks/Routes.lean) lists selected dependencies between theorems, including dependencies that must be absent. For example, `products_miss` reaches none of the three hypotheses, and `all_le_tail` reaches only `PressureTheorem`.

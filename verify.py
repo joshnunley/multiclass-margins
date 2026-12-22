@@ -34,6 +34,7 @@ WRONG = [
     ("Classes", "/ (n k * d k)) atTop (𝓝 0) := by\n  have hn", "/ (n k * d k)) atTop (𝓝 1) := by\n  have hn"),
     ("Calm", "(hu : 0 < u) (hd : u ^ 2 < deltaRes Δ hr Z t)", "(hu : 0 < u) (hd : deltaRes Δ hr Z t < u ^ 2)"),
     ("Tails", "≤ tail a := by\n  have ht", "≤ tail a / 2 := by\n  have ht"),
+    ("Capacity", "atBot, deltaAll Δ hr W t < deltaRes Δ hr Z t", "atBot, deltaRes Δ hr Z t < deltaAll Δ hr W t"),
 ]
 
 

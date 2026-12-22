@@ -91,11 +91,19 @@ set_option linter.hashCommand false
 #print axioms Multi.res_ge_tail
 #check @Multi.all_ge_tail
 #print axioms Multi.all_ge_tail
+#check @Multi.all_le_tail
+#print axioms Multi.all_le_tail
+#check @Multi.all_lt_res
+#print axioms Multi.all_lt_res
 
 -- tools
 #check @Multi.haar_frame
 #print axioms Multi.haar_frame
 #check @Multi.survey_exists
 #print axioms Multi.survey_exists
+#check @Multi.flag_small
+#print axioms Multi.flag_small
+#check @Multi.fit_chance
+#print axioms Multi.fit_chance
 #check @Multi.slack_exists
 #print axioms Multi.slack_exists

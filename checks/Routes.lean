@@ -156,7 +156,17 @@ def tests : List (Name × List Name × List Name) :=
    (`Multi.res_cubic, [`Multi.mild_spread], [`Multi.PressureFormula]),
    (`Multi.res_ge_tail, [`Multi.tail], [`Multi.PressureFormula, `Multi.Confinement]),
    (`Multi.res_le_tail, [`Multi.corr_le_tail], [`Multi.PressureFormula, `Multi.Confinement]),
-   (`Multi.all_ge_tail, [`Multi.tail], [`Multi.PressureFormula, `Multi.Confinement])]
+   (`Multi.all_ge_tail, [`Multi.tail], [`Multi.PressureFormula, `Multi.Confinement]),
+   (`Multi.fit_chance, [`Multi.data_prod, `Multi.square_swap, `Multi.positive_chance], [`Multi.PressureFormula]),
+   (`Multi.all_le_tail,
+    [`Multi.frame_moment,
+     `Multi.reweight,
+     `Multi.flag_small,
+     `Multi.meet_paid,
+     `Multi.fit_chance,
+     `Multi.unrestricted,
+     `Multi.PressureTheorem], [`Multi.Simulation, `Multi.Confinement]),
+   (`Multi.all_lt_res, [`Multi.all_le_tail, `Multi.res_ge_tail], [`Multi.Simulation, `Multi.Confinement])]
 
 set_option maxHeartbeats 2000000 in
 run_cmd do

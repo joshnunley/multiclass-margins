@@ -8,9 +8,7 @@ How large a margin can orthonormal score directions fit to independent uniform l
 
 ## What is proved
 
-**One statement of the paper is not proved in Lean:** the lower bound for the unrestricted capacity in Theorem 2, $p\,\alpha_{\rm all}(t)\ge\log a+\log\log a-O(1)$. The strict separation of the two curves at very negative margins depends on it, so it is not proved here either. Both rest on the written proof.
-
-Three hypotheses stand for results that are proved on paper only. They are definitions in the Lean files and appear in every statement that uses them.
+Theorems 1 and 2 of the paper are proved in Lean from three hypotheses. The hypotheses stand for results that are proved on paper only. They are definitions in the Lean files and appear in every statement that uses them.
 
 | Hypothesis | What it says | Source |
 |---|---|---|
@@ -32,7 +30,8 @@ Three hypotheses stand for results that are proved on paper only. They are defin
 | Theorem 1, failure for stable procedures | `stable_miss` | `Confinement` |
 | Theorem 2, $p\,\alpha_{\rm res}=\Theta(1)$ | `res_le_tail`, `res_ge_tail` | nothing |
 | Theorem 2, $p\,\alpha_{\rm all}\le\log a+\log\log a+O(1)$ | `all_ge_tail` | nothing |
-| Theorem 2, $p\,\alpha_{\rm all}\ge\log a+\log\log a-O(1)$ | **not proved** | |
+| Theorem 2, $p\,\alpha_{\rm all}\ge\log a+\log\log a-O(1)$ | `all_le_tail` | `PressureTheorem` |
+| $\delta_{\rm all}<\delta_{\rm res}$ at all sufficiently negative margins | `all_lt_res` | `PressureTheorem` |
 
 No file contains `sorry`, an added axiom or `native_decide`.
 
@@ -57,4 +56,4 @@ This compiles every module in a new directory with warnings as errors, follows e
 
 ## Who wrote this
 
-Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and wrote the 36 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and the thresholds in Lean (66 of the 102 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The three source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and wrote the 36 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and the thresholds in Lean (77 of the 113 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The three source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.
