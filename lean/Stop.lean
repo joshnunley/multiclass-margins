@@ -13,6 +13,25 @@ open Projection.Law
 variable {r : ℕ} {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [FiniteDimensional ℝ Θ]
   [MeasurableSpace Θ] [BorelSpace Θ]
 
+/-- The second moments of a centered Gaussian vector. -/
+theorem second_gau {a : Mt r} (ha : a.PosSemidef) : second (gau a) (fun x => x) = a := by
+  ext i j
+  have h4 : cov[fun x : Ev r => x i, fun x => x j; gau a] = a i j := covariance_eval_multivariateGaussian (μ := 0) ha i j
+  have hI : MemLp (fun x : Ev r => x) 2 (gau a) := IsGaussian.memLp_two_id
+  rw [covariance_eq_sub (coord_memLp hI i) (coord_memLp hI j)] at h4
+  have h5 (i : Fin r) : ∫ x : Ev r, x i ∂(gau a) = 0 := by
+    have := (EuclideanSpace.proj i : Ev r →L[ℝ] ℝ).integral_comp_comm (μ := gau a) (φ := fun x => x) (hI.integrable one_le_two)
+    rw [integral_id_multivariateGaussian, map_zero] at this
+    exact this
+  rw [h5, h5, mul_zero, sub_zero] at h4
+  rw [← h4]; rfl
+
+theorem second_map {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Ω → Ev r} (hX : Measurable X) {ν : Measure (Ev r)}
+    (h : μ.map X = ν) : second μ X = second ν fun x => x := by
+  ext i j
+  rw [← h]
+  exact (integral_map hX.aemeasurable (f := fun x : Ev r => x i * x j) (by fun_prop)).symm
+
 section Steps
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
@@ -119,19 +138,7 @@ theorem step_trace {k : ℕ} (hk : k < N) (M : Mt r) :
   rw [integral_const_mul]
   have h2 : ∫ x, ⟪x, act M x⟫ ∂(gau (a k)) = (M * a k).trace := by
     have h3 := trace_second (μ := gau (a k)) (X := fun x => x) IsGaussian.memLp_two_id M
-    rw [← h3]
-    congr 2
-    ext i j
-    have h4 : cov[fun x : Ev r => x i, fun x => x j; gau (a k)] = a k i j := covariance_eval_multivariateGaussian (μ := 0) (h.psd k hk) i j
-    have hI : MemLp (fun x : Ev r => x) 2 (gau (a k)) := IsGaussian.memLp_two_id
-    rw [covariance_eq_sub (coord_memLp hI i) (coord_memLp hI j)] at h4
-    have h5 (i : Fin r) : ∫ x : Ev r, x i ∂(gau (a k)) = 0 := by
-      have := (EuclideanSpace.proj i : Ev r →L[ℝ] ℝ).integral_comp_comm (μ := gau (a k)) (φ := fun x => x)
-        ((IsGaussian.memLp_two_id (μ := gau (a k))).integrable one_le_two)
-      rw [integral_id_multivariateGaussian, map_zero] at this
-      exact this
-    rw [h5, h5, mul_zero, sub_zero] at h4
-    rw [← h4]; rfl
+    rw [← h3, second_gau (h.psd k hk)]
   rw [h2]; ring
 
 /-- The second moments of a stopped sum. -/

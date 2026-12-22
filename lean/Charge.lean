@@ -123,13 +123,13 @@ def budget (C : Clock r) (P : Price r) : ℝ := ⨅ n : ℕ, budGrid C P (n + 1)
 
 /-- A displacement that is dominated like the final Gaussian vector costs at most a multiple of the budget. -/
 theorem grid_dom {b : ℝ}
-    (h0 : ∀ M : Mt r, M.PosSemidef → (M * second μ D).trace ≤ b * (M * 1).trace)
-    (h1 : ∀ M : Mt r, M.PosSemidef → ∀ s : ℝ, 0 ≤ s → s ≤ 1 → (M * Y.res D s).trace ≤ b * (M * (1 - C.S s)).trace)
-    {n : ℕ} (hn : 0 < n) : Y.grid P D n ≤ b * budGrid C P n := by
+    (h0 : ∀ M : Mt r, M.PosSemidef → (M * second μ D).trace ≤ b * (M * 1).trace) {n : ℕ} (hn : 0 < n)
+    (h1 : ∀ M : Mt r, M.PosSemidef → ∀ j < n, (M * Y.res D ((j:ℝ) / n)).trace ≤ b * (M * (1 - C.S ((j:ℝ) / n))).trace) :
+    Y.grid P D n ≤ b * budGrid C P n := by
   rw [Y.grid_split, budGrid, mul_add, Finset.mul_sum]
   refine add_le_add (h0 _ P.pos.posSemidef) (Finset.sum_le_sum fun j hj => ?_)
   have hj' := Finset.mem_range.mp hj
-  exact h1 _ (P.mono _ _ (frac_mem hn hj'.le).1 (frac_mono n (Nat.le_succ j)) (frac_mem hn hj').2) _ (frac_mem hn hj'.le).1 (frac_mem hn hj'.le).2
+  exact h1 _ (P.mono _ _ (frac_mem hn hj'.le).1 (frac_mono n (Nat.le_succ j)) (frac_mem hn hj').2) _ hj'
 
 theorem budGrid_ge (n : ℕ) : (P.K 0).trace ≤ budGrid C P n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -156,7 +156,25 @@ theorem cost_dom (hD : MemLp D 2 μ) {b : ℝ} (hb : 0 ≤ b)
     (h1 : ∀ M : Mt r, M.PosSemidef → ∀ s : ℝ, 0 ≤ s → s ≤ 1 → (M * Y.res D s).trace ≤ b * (M * (1 - C.S s)).trace) :
     Y.cost P D ≤ b * budget C P := by
   rw [budget, Real.mul_iInf_of_nonneg hb]
-  exact le_ciInf fun n => (Y.cost_le_grid P hD (Nat.succ_pos n)).trans (grid_dom Y P h0 h1 (Nat.succ_pos n))
+  exact le_ciInf fun n => (Y.cost_le_grid P hD (Nat.succ_pos n)).trans (grid_dom Y P h0 (Nat.succ_pos n) fun M hM j hj =>
+    h1 M hM _ (frac_mem (Nat.succ_pos n) hj.le).1 (frac_mem (Nat.succ_pos n) hj.le).2)
+
+/-- A crude bound of the cost by the mean square. -/
+theorem cost_le_norm (hD : MemLp D 2 μ) : Y.cost P D ≤ ‖act (P.K 1)‖ * ∫ ω, ‖D ω‖ ^ 2 ∂μ := by
+  have h1 := Y.cost_le_grid P hD one_pos
+  have h2 : Y.grid P D 1 = (P.K 0 * second μ D).trace + ((P.K 1 - P.K 0) * Y.res D 0).trace := by
+    rw [Y.grid_split]; simp
+  have h3 : ((P.K 1 - P.K 0) * Y.res D 0).trace ≤ ((P.K 1 - P.K 0) * second μ D).trace :=
+    res_le (Y.F.le _) hD (P.mono 0 1 le_rfl zero_le_one le_rfl)
+  have h4 := quad_le hD (M := P.K 1) le_rfl
+  rw [trace_second hD 1] at h4
+  have h5 : ∫ ω, ⟪D ω, act 1 (D ω)⟫ ∂μ = ∫ ω, ‖D ω‖ ^ 2 ∂μ := by
+    refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
+    simp only [act, map_one, one_apply_eq_self, real_inner_self_eq_norm_sq]
+  rw [h5] at h4
+  have h6 : ((P.K 1 - P.K 0) * second μ D).trace = (P.K 1 * second μ D).trace - (P.K 0 * second μ D).trace := by
+    rw [Matrix.sub_mul, Matrix.trace_sub]
+  linarith
 end Multi
 #print axioms Multi.size_add
 #print axioms Multi.cost_dom
