@@ -100,7 +100,7 @@ theorem nearly (hn : 0 < n) (h0 : 0 < τ) (h1 : τ ≤ 1) (hG : Good q N τ ξ)
   have hT1 : sched b p 1 = 0 := by simp [sched, hp0]
   have hTs (j : ℕ) : sched b p (j + 1) = ∑ k ∈ Finset.range (p j), vecMulVec (b k) (b k) := rfl
   have hinv : τ₀⁻¹ ≤ τ⁻¹ := inv_anti₀ h0 hτ
-  refine ⟨Measure.isProbabilityMeasure_map hm.aemeasurable, ⟨hT0, by rw [hTs]; exact hS.one, fun j hj => ?_⟩, hT1, fun f hf => ?_, ?_, ?_, ?_, ?_, fun l => ?_, ?_⟩
+  refine ⟨⟨Measure.isProbabilityMeasure_map hm.aemeasurable, ⟨hT0, by rw [hTs]; exact hS.one, fun j hj => ?_⟩, hT1, fun f hf => ?_, ?_, ?_, ?_, ?_, fun l => ?_⟩, ?_⟩
   · rcases Nat.eq_zero_or_pos j with rfl | hj0
     · rw [zero_add, hT0, hT1, sub_zero]; exact PosSemidef.zero
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0.ne'

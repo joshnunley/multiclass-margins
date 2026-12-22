@@ -10,13 +10,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "lean"
 SOURCES = {
-    "Pursuit": ("gaussian-projection-pursuit", "af50011"),
-    "Access": ("projection-access", "2f22f042f52172d7656ba2e940faa0e5c4246173"),
+    "Pursuit": ("gaussian-projection-pursuit", "4e9fbd6a5333d70ee69004bbc27b1afa21323611"),
+    "Access": ("projection-access", "56cf4b77c06987b555c1e49f4ae91bbf41c8214b"),
     "Bands": ("empty-bands", "c7da10ed03adb2cf11c4f48f977b5d89a7c9b4c3"),
 }
 # Modules used directly. Everything they import from the same three sources is copied too.
 ROOTS = {
-    "Access": ["Achieve", "Confine", "Theorems"],
+    "Pursuit": ["MarkedFormula"],
+    "Access": ["Achieve", "Confine", "Seedwise", "Theorems"],
     "Bands": ["RowCorrection", "Stable", "Sway"],
 }
 IMPORT = re.compile(r"^import (\S+)$", re.M)

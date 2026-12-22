@@ -1,4 +1,4 @@
-import Above
+import Pressure
 /-! The unrestricted half of the main theorem as a statement about procedures. A measurable procedure
 takes the first frame of a fixed dense sequence that fits every row. -/
 open MeasureTheory ProbabilityTheory Set Filter WithLp Matrix TopologicalSpace
@@ -87,27 +87,25 @@ variable (hr : 0 < r) (W : Systems r (coin r)) {n d : ℕ → ℕ} [∀ k, NeZer
   {σ : ∀ k, Measure (Matrix (Fin (d k)) (Fin r) ℝ)} [∀ k, IsProbabilityMeasure (σ k)]
   {c α u : ℝ} (hc : 0 < c) (hn : ∀ᶠ k : ℕ in atTop, c * k ≤ n k) (hα : 0 < α)
   (hd : Tendsto (fun k => (n k : ℝ) / d k) atTop (𝓝 α)) (hu : u ^ 2 = α⁻¹) (hu0 : 0 < u) (hσ : ∀ k, Projection.Rotation.Invariant (σ k))
-  (formula_holds : PressureFormula (r := r) (n := n) (d := d) σ α)
-include hc hn hα hd hu hu0 hσ formula_holds
+include hc hn hα hd hu hu0 hσ
 
 /-- **Theorem 1, unrestricted fitting.** Let `d / n → u²`. If `u²` is below the threshold, there is a
 positive loss that no choice of frames reaches, with probability tending to one. If it is above, one measurable
-procedure fits margin `t` on every row with probability tending to one. The pressure formula of the
-projection pursuit paper is the only assumption that is not proved. -/
+procedure fits margin `t` on every row with probability tending to one. -/
 theorem unrestricted (t : ℝ) :
     (u ^ 2 < deltaAll Δ hr W t → ∃ ε > 0, Tendsto (fun k => dataLaw r (n k) (d k)
       {p | ∃ U : Matrix (Fin (d k)) (Fin r) ℝ, Uᵀ * U = 1 ∧ shortfall Δ t p.1 p.2 U ≤ ε}) atTop (𝓝 0)) ∧
     (deltaAll Δ hr W t < u ^ 2 → ∃ Q : ∀ k, (Fin (n k) → Fin (r + 1)) × (Fin (n k) → Fin (d k) → ℝ) → Matrix (Fin (d k)) (Fin r) ℝ,
       (∀ k, Measurable (Q k)) ∧ (∀ k p, (Q k p)ᵀ * Q k p = 1) ∧
       Tendsto (fun k => dataLaw r (n k) (d k) {p | fitsBy Δ t p (Q k p)}) atTop (𝓝 1)) := by
-  refine ⟨loss_below Δ hr W hc hn hα hd hu hσ formula_holds, fun h => ?_⟩
+  refine ⟨loss_below Δ hr W hc hn hα hd hu hσ (pressure_formula hr hc hn hα hd hσ), fun h => ?_⟩
   obtain ⟨s, hs1, hs2⟩ : ∃ s, t < s ∧ deltaAll Δ hr W s < u ^ 2 := by
     have h1 := ((deltaAll_curve Δ hr W).1.tendsto t).eventually (gt_mem_nhds h)
     obtain ⟨e, he, h2⟩ := Metric.eventually_nhds_iff.mp h1
     exact ⟨t + e / 2, by linarith, h2 (by rw [Real.dist_eq, add_sub_cancel_left, abs_of_pos (by linarith)]; linarith)⟩
   choose Q hQ1 hQ2 hQ3 using fun k => choice Δ (n := n k) (d := d k) (hσ k).frame.exists hs1
   refine ⟨Q, hQ1, hQ2, ?_⟩
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (fit_above Δ hr W hc hn hα hd hu hu0 hσ formula_holds hs2) tendsto_const_nhds
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (fit_above Δ hr W hc hn hα hd hu hu0 hσ (pressure_formula hr hc hn hα hd hσ) hs2) tendsto_const_nhds
     (fun k => measure_mono fun p hp => hQ3 k p hp) fun k => prob_le_one
 end Multi
 #print axioms Multi.choice

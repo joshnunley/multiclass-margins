@@ -104,12 +104,6 @@ theorem name_meas : Measurable (name Δ) := by
   · rw [h i hi]; exact measurableSet_singleton _
 end Name
 
-theorem die_tag : (die r).map tag = coin r := by
-  have h : (coin r).map (tag ∘ lab) = coin r := by
-    have h1 : tag ∘ lab =ᵐ[coin r] id := lab_ae fun i => by simp [lab_tag]
-    rw [Measure.map_congr h1, Measure.map_id]
-  rw [← coin_lab, Measure.map_map (measurable_of_countable _) lab_meas, h]
-
 /-! ### Rows as records -/
 
 /-- The laws of increments and shifts that a contradicting sequence of procedures would give. -/

@@ -14,17 +14,6 @@ open WithLp
 variable {r : ℕ} (Δ : Simplex r)
 local notation "𝕌" => unitInterval
 
-theorem coin_lab : (coin r).map lab = die r := by
-  have hs (l : Fin (r + 1)) (i : Fin (r + 1)) : Measure.dirac (tag i) (lab ⁻¹' {l}) = if i = l then 1 else 0 := by
-    rw [Measure.dirac_apply' _ (lab_meas (measurableSet_singleton l))]
-    by_cases h : i = l
-    · rw [if_pos h, Set.indicator_of_mem (by simp [lab_tag, h])]; rfl
-    · rw [if_neg h, Set.indicator_of_notMem (by simp [lab_tag, h])]
-  refine Measure.ext_of_singleton fun l => ?_
-  rw [Measure.map_apply lab_meas (measurableSet_singleton l), die_single, coin, Measure.smul_apply, Measure.finsetSum_apply]
-  simp_rw [hs]
-  simp
-
 theorem tint_law : (volume : Measure 𝕌).map (tint (r := r)) = die r := by
   have e : (tint (r := r)) = lab ∘ Prod.fst ∘ both r := rfl
   rw [e, ← Measure.map_map lab_meas (measurable_fst.comp both_meas), ← Measure.map_map measurable_fst both_meas, both_law, Measure.map_fst_prod, measure_univ,

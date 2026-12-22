@@ -25,7 +25,7 @@ Use Python 3.10 or newer, Git, and Lean with Lake from elan. [lean-toolchain](le
 
 ## What is trusted
 
-The checks trust the Lean compiler and kernel, the compiled mathlib files from the cache, Python, and the machine. The digests detect changes to a known copy and are not signatures. A successful run says that the displayed statements follow from the three axioms above and from the hypotheses that each statement displays. [PROOFS.md](PROOFS.md) says how the statements relate to the paper.
+The checks trust the Lean compiler and kernel, the compiled mathlib files from the cache, Python, and the machine. The digests detect changes to a known copy and are not signatures. A successful run says that the displayed statements follow from the three axioms above. [PROOFS.md](PROOFS.md) says how the statements relate to the paper.
 
 ## Exact examples
 

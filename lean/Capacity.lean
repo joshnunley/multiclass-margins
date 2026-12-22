@@ -215,8 +215,7 @@ theorem fit_chance {σ : Measure (Matrix (Fin d) (Fin r) ℝ)} [IsProbabilityMea
   rw [h3, ENNReal.ofReal_zero]
 end Sample
 
-variable (hr : 0 < r) (W : Systems r (coin r)) (hP : PressureTheorem r)
-include hP
+variable (hr : 0 < r) (W : Systems r (coin r))
 
 /-- **Theorem 2, the lower bound on the unrestricted capacity**: `p α_all ≥ log a + log log a - C` for all large `a`, with
 `p` the tail probability at `a` and margin `-√2 a`. -/
@@ -244,8 +243,7 @@ theorem all_le_tail : ∃ C : ℝ, ∀ᶠ a : ℝ in atTop, 0 < Real.log a + Rea
   choose σ hσ1 hσ2 using fun k => haar_frame (hd1 k)
   have hα : Tendsto (fun k => ((k + 1 : ℕ) : ℝ) / d k) atTop (𝓝 v⁻¹) := (hd2.inv₀ hv0.ne').congr fun k => inv_div _ _
   have hn : ∀ᶠ k : ℕ in atTop, (1:ℝ) * k ≤ (k + 1 : ℕ) := Eventually.of_forall fun k => by push_cast; linarith
-  obtain ⟨ε, hε, h4⟩ := (unrestricted Δ hr W one_pos hn (inv_pos.2 hv0) hα (by rw [hsq, inv_inv]) (Real.sqrt_pos.2 hv0) hσ2
-    (hP (fun k => k + 1) d σ 1 v⁻¹ one_pos hn (inv_pos.2 hv0) hα hσ2) (-(√2 * a))).1 (by rwa [hsq])
+  obtain ⟨ε, hε, h4⟩ := (unrestricted Δ hr W one_pos hn (inv_pos.2 hv0) hα (by rw [hsq, inv_inv]) (Real.sqrt_pos.2 hv0) hσ2 (-(√2 * a))).1 (by rwa [hsq])
   obtain ⟨l₂, hl₂⟩ := Finite.exists_max M
   set K : ℝ≥0 := ⟨M l₂, (hM l₂).le⟩ with hK
   have hK0 : K ≠ 0 := fun h => (hM l₂).ne' (congrArg NNReal.toReal h)
@@ -268,7 +266,7 @@ theorem all_le_tail : ∃ C : ℝ, ∀ᶠ a : ℝ in atTop, 0 < Real.log a + Rea
 
 /-- **The thresholds are different for very negative margins.** -/
 theorem all_lt_res (Z : Paths r) : ∀ᶠ t : ℝ in atBot, deltaAll Δ hr W t < deltaRes Δ hr Z t := by
-  obtain ⟨C, hC⟩ := all_le_tail Δ hr W hP
+  obtain ⟨C, hC⟩ := all_le_tail Δ hr W
   have h1 : ∀ᶠ a : ℝ in atTop, deltaAll Δ hr W (-(√2 * a)) < deltaRes Δ hr Z (-(√2 * a)) := by
     filter_upwards [hC, Real.tendsto_log_atTop.eventually_gt_atTop (|C| + 306 * (r + 1) + 1), eventually_ge_atTop (1:ℝ)] with a ⟨h2, h3⟩ h4 h5
     refine h3.trans_lt (lt_of_lt_of_le ?_ (res_ge_tail Δ hr Z h5))

@@ -51,8 +51,8 @@ theorem both_classes (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : de
   exact ⟨K, m, P, S, fun k => m k * (n k * r + d k * r), hK, hm, h1, h2, few_questions hg hu hK hm, hS⟩
 
 /-- **Theorem 1, restricted fitting, failure.** Below the restricted threshold every sequence in either class keeps its loss
-above a fixed level. The hypothesis is the confinement lemma for stable procedures. -/
-theorem either_class (hC : Confinement r) (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : u ^ 2 < deltaRes Δ hr Z t) :
+above a fixed level. -/
+theorem either_class (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : u ^ 2 < deltaRes Δ hr Z t) :
     ∃ ε > 0, ∀ {n d : ℕ → ℕ}, Growing n d u →
       ∀ (Ω : ℕ → Type) [∀ k, MeasurableSpace (Ω k)] (μ : ∀ k, Measure (Ω k)) [∀ k, IsProbabilityMeasure (μ k)]
         (Q : ∀ k, Ω k → Matrix (Fin (n k)) (Fin (d k)) ℝ → Matrix (Fin (d k)) (Fin r) ℝ) (ℓ : ∀ k, Ω k → Fin (n k) → Fin (r + 1)),
@@ -61,7 +61,7 @@ theorem either_class (hC : Confinement r) (hr : 0 < r) (Z : Paths r) {u t : ℝ}
         (Band.Stable μ Q ∨ ∃ (N : ℕ → ℕ) (S : ∀ k, Survey (Ω k) (n k) (d k) r), Tendsto (fun k => (N k : ℝ) / (n k * d k)) atTop (𝓝 0) ∧
           ∀ k ω X, (S k).output (N k) ω X = Q k ω X) →
         Tendsto (fun k => ((μ k).prod (gmat (Fin (n k)) (Fin (d k)))) {x | shortfall Δ t (ℓ k x.1) x.2 (Q k x.1 x.2) ≤ ε}) atTop (𝓝 0) := by
-  obtain ⟨a, ha, h1⟩ := stable_miss Δ hC hr Z hu h
+  obtain ⟨a, ha, h1⟩ := stable_miss Δ hr Z hu h
   obtain ⟨b, hb, h2⟩ := surveys_miss Δ hr Z hu h
   refine ⟨min a b, lt_min ha hb, fun {n d} hg Ω _ μ _ Q ℓ hQ hU hℓ hlaw hs => ?_⟩
   rcases hs with hs | ⟨N, S, hN, hs⟩

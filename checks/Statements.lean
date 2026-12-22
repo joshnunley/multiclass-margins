@@ -1,6 +1,5 @@
 import All
-/-! The main results as Lean states them, with the axioms behind each one. Hypotheses that stand for results
-proved on paper only are the definitions `PressureTheorem` and `Confinement`. -/
+/-! The main results as Lean states them, with the axioms behind each one. -/
 set_option linter.hashCommand false
 
 -- the setting
@@ -15,13 +14,12 @@ set_option linter.hashCommand false
 #print Multi.fitsBy
 #print Multi.dataLaw
 #print Multi.Survey
-#print Multi.Confined
 #print Multi.tail
 
--- hypotheses that are not proved here
+-- the pressure formula of the projection pursuit paper
 #print Multi.PressureFormula
-#print Multi.PressureTheorem
-#print Multi.Confinement
+#check @Multi.pressure_formula
+#print axioms Multi.pressure_formula
 
 -- the thresholds
 #check @Multi.simplex_exists
@@ -80,8 +78,12 @@ set_option linter.hashCommand false
 #print axioms Multi.surveys_floor
 #check @Multi.surveys_miss
 #print axioms Multi.surveys_miss
-#check @Multi.region_floor
-#print axioms Multi.region_floor
+#check @Multi.loose_floor
+#print axioms Multi.loose_floor
+#check @Multi.tree_rows
+#print axioms Multi.tree_rows
+#check @Multi.planted
+#print axioms Multi.planted
 #check @Multi.stable_miss
 #print axioms Multi.stable_miss
 #check @Multi.either_class

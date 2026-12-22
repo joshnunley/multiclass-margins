@@ -127,14 +127,14 @@ theorem trim_memLp (hm : Measurable D) (hD : MemLp D 2 P) (M : ℝ) : MemLp (tri
   · exact le_rfl
   · simp
 
-/-- **Cutting a displacement.** For given `e` and `L` there is a bound `M'` such that every displacement of dimension `r` can
-be cut at a level between `L` and `M'` at a cost of at most `e` in the root mean square error of every prediction. -/
-theorem trim_exists (r : ℕ) {e L : ℝ} (he : 0 < e) (hL : 0 < L) : ∃ M' : ℝ, ∀ (Ω : Type*) [m0 : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (D : Ω → Fin r → ℝ),
-    Measurable D → MemLp D 2 P → ∫ x, D x ⬝ᵥ D x ∂P ≤ r → ∃ M, L ≤ M ∧ M ≤ M' ∧ ∀ m ≤ m0, ∀ a : Fin r → ℝ,
+/-- **Cutting a displacement.** For given `e` and `L` there is a bound `M'` such that every displacement of mean square at
+most `C` can be cut at a level between `L` and `M'` at a cost of at most `e` in the root mean square error of every prediction. -/
+theorem trim_exists (r : ℕ) {C e L : ℝ} (hC : 0 ≤ C) (he : 0 < e) (hL : 0 < L) : ∃ M' : ℝ, ∀ (Ω : Type*) [m0 : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (D : Ω → Fin r → ℝ),
+    Measurable D → MemLp D 2 P → ∫ x, D x ⬝ᵥ D x ∂P ≤ C → ∃ M, L ≤ M ∧ M ≤ M' ∧ ∀ m ≤ m0, ∀ a : Fin r → ℝ,
       rms P (rest m P fun x => a ⬝ᵥ trim M D x) ≤ rms P (rest m P fun x => a ⬝ᵥ D x) + e * √(a ⬝ᵥ a) := by
-  obtain ⟨K, hK⟩ := exists_nat_gt (4 * (r:ℝ) / e ^ 2)
+  obtain ⟨K, hK⟩ := exists_nat_gt (4 * C / e ^ 2)
   have hK0 : (0:ℝ) < K := lt_of_le_of_lt (by positivity) hK
-  obtain ⟨R, hR⟩ : ∃ R : ℝ, R = 1 + 8 * r / e ^ 2 := ⟨_, rfl⟩
+  obtain ⟨R, hR⟩ : ∃ R : ℝ, R = 1 + 8 * C / e ^ 2 := ⟨_, rfl⟩
   have hR1 : 1 ≤ R := by rw [hR]; exact le_add_of_nonneg_right (by positivity)
   have hR0 : 0 < R := by linarith
   refine ⟨L * R ^ K, fun Ω _ P _ D hDm hD hr => ?_⟩
@@ -145,7 +145,7 @@ theorem trim_exists (r : ℕ) {e L : ℝ} (he : 0 < e) (hL : 0 < L) : ∃ M' : �
   let φ (i : ℕ) : ℝ := ∫ x, trim (N i) D x ⬝ᵥ trim (N i) D x ∂P
   have hφ (i : ℕ) : Integrable (fun x => trim (N i) D x ⬝ᵥ trim (N i) D x) P := len_int (trim_memLp hDm hD _)
   -- one band has little mass
-  obtain ⟨i, hi, hb⟩ : ∃ i ∈ Finset.range K, φ (i + 1) - φ i ≤ r / K := by
+  obtain ⟨i, hi, hb⟩ : ∃ i ∈ Finset.range K, φ (i + 1) - φ i ≤ C / K := by
     refine Finset.exists_le_of_sum_le ⟨0, Finset.mem_range.2 (by exact_mod_cast hK0)⟩ ?_
     rw [Finset.sum_range_sub, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_div_cancel₀ _ hK0.ne']
     have h1 : 0 ≤ φ 0 := integral_nonneg fun x => dot_pos _
@@ -178,7 +178,7 @@ theorem trim_exists (r : ℕ) {e L : ℝ} (he : 0 < e) (hL : 0 < L) : ∃ M' : �
     by_cases h1 : D x ⬝ᵥ D x ≤ N i ^ 2
     · rw [if_pos (h1.trans hsq), sub_self, mul_zero]
     · rw [if_neg h1, dotProduct_zero, zero_mul]
-  have hβ : ∫ x, |b x| ∂P ≤ A * (r / N (i + 1)) := by
+  have hβ : ∫ x, |b x| ∂P ≤ A * (C / N (i + 1)) := by
     calc ∫ x, |b x| ∂P ≤ ∫ x, A / N (i + 1) * (D x ⬝ᵥ D x) ∂P := by
           refine integral_mono (mb.integrable (by norm_num)).abs ((len_int hD).const_mul _) fun x => ?_
           have h3 : 0 ≤ A / N (i + 1) * (D x ⬝ᵥ D x) := mul_nonneg (div_nonneg hA0 (hN _).le) (dot_pos _)
@@ -191,7 +191,7 @@ theorem trim_exists (r : ℕ) {e L : ℝ} (he : 0 < e) (hL : 0 < L) : ∃ M' : �
             refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
             rw [le_div_iff₀ (pow_pos (hN _) 2), sq (D x ⬝ᵥ D x)]
             exact mul_le_mul_of_nonneg_left (not_le.1 h1).le (dot_pos _)
-      _ ≤ A * (r / N (i + 1)) := by
+      _ ≤ A * (C / N (i + 1)) := by
           rw [integral_const_mul, div_mul_eq_mul_div, mul_div_assoc]
           exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hr (hN _).le) hA0
   have hq : rms P (fun x => -q x) ≤ e / 2 * A := by
@@ -206,7 +206,7 @@ theorem trim_exists (r : ℕ) {e L : ℝ} (he : 0 < e) (hL : 0 < L) : ∃ M' : �
             · simpa using dot_sq_le a (D x)
             · simp
       _ = A ^ 2 * (φ (i + 1) - φ i) := by rw [integral_const_mul, integral_sub (hφ _) (hφ _)]
-      _ ≤ A ^ 2 * (r / K) := mul_le_mul_of_nonneg_left hb (sq_nonneg _)
+      _ ≤ A ^ 2 * (C / K) := mul_le_mul_of_nonneg_left hb (sq_nonneg _)
       _ ≤ (e / 2 * A) ^ 2 := by
           rw [mul_pow, mul_comm]
           refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
@@ -218,13 +218,13 @@ theorem trim_exists (r : ℕ) {e L : ℝ} (he : 0 < e) (hL : 0 < L) : ∃ M' : �
     have e1 : (fun x => a ⬝ᵥ D x + (-q) x) = fun x => s x + b x := by funext x; simp only [s, b, q, Pi.neg_apply]; ring
     rw [e1] at h3
     exact h3.trans (add_le_add le_rfl hq)
-  have h4 : 2 * (A * N i) * (A * (r / N (i + 1))) ≤ (e / 2 * A) ^ 2 := by
+  have h4 : 2 * (A * N i) * (A * (C / N (i + 1))) ≤ (e / 2 * A) ^ 2 := by
     rw [hN1]
-    have h5 : 2 * (A * N i) * (A * (r / (R * N i))) = 2 * r / R * A ^ 2 := by have := (hN i).ne'; field_simp
+    have h5 : 2 * (A * N i) * (A * (C / (R * N i))) = 2 * C / R * A ^ 2 := by have := (hN i).ne'; field_simp
     rw [h5, mul_pow]
     refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
     rw [div_le_iff₀ hR0, hR]
-    have h6 : (e / 2) ^ 2 * (1 + 8 * r / e ^ 2) = e ^ 2 / 4 + 2 * r := by field_simp; ring
+    have h6 : (e / 2) ^ 2 * (1 + 8 * C / e ^ 2) = e ^ 2 / 4 + 2 * C := by field_simp; ring
     rw [h6]; linarith [sq_nonneg e]
   have h0 := rms_nonneg P (rest m P fun x => a ⬝ᵥ D x)
   have h7 : rms P (rest m P s) ^ 2 ≤ (rms P (rest m P fun x => a ⬝ᵥ D x) + e / 2 * A + e / 2 * A) ^ 2 := by

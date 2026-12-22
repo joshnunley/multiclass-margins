@@ -132,7 +132,7 @@ instance (r : ℕ) (n d : ℕ → ℕ) : IsProbabilityMeasure (allLaw r n d) :=
 
 /-- **The input from the projection pursuit paper**, its Theorem 1 for independent uniform marks at the
 vertices: the normalized log integral of every bounded Lipschitz test converges almost surely to the
-variational formula. It is not proved here. -/
+variational formula. `pressure_formula` in `Pressure` proves it. -/
 def PressureFormula (σ : ∀ k, Measure (Matrix (Fin (d k)) (Fin r) ℝ)) (α : ℝ) : Prop :=
   ∀ (L B : ℝ) (H : Joint (Ev (r + 1)) r → ℝ), BL L B H → ∀ᵐ ω ∂(allLaw r n d),
     Tendsto (logZ σ H (fun k => tags (first (n k) ω.1)) fun k => ω.2 k) atTop (𝓝 (formula α (coin r) H))

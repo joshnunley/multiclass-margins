@@ -1,7 +1,7 @@
 import Protocol
-/-! Few scalar questions about a Gaussian matrix can be replaced by few matrix products. This is the simulation theorem of
-Zhang and Sun, Matrix-vector products suffice for quadratic adaptive queries, Theorem 10, without explicit rates. The proof
-here is different: it bounds the operator norm with exponential moments on a finite grid. -/
+/-! Few scalar questions about a Gaussian matrix can be replaced by few matrix products. This is Theorem 10 of Zhang and Sun,
+Query complexity and noise sensitivity share a threshold in the binary perceptron, arXiv:2612.24697, without explicit rates.
+The proof here is different: it bounds the operator norm with exponential moments on a finite grid. -/
 open MeasureTheory ProbabilityTheory WithLp Set Filter Matrix
 open scoped RealInnerProductSpace Topology ENNReal
 open Access (Procedure Reply)

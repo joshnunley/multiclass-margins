@@ -32,7 +32,7 @@ WRONG = [
     ("Zero", "theorem res_eq_base {t : ℝ} (ht : 0 ≤ t)", "theorem res_eq_base {t : ℝ} (ht : t ≤ 0)"),
     ("Order", "deltaAll Δ hr W t ≤ deltaRes Δ hr Z t := by\n  by_contra", "deltaRes Δ hr Z t ≤ deltaAll Δ hr W t := by\n  by_contra"),
     ("Classes", "/ (n k * d k)) atTop (𝓝 0) := by\n  have hn", "/ (n k * d k)) atTop (𝓝 1) := by\n  have hn"),
-    ("Calm", "(hu : 0 < u) (hd : u ^ 2 < deltaRes Δ hr Z t)", "(hu : 0 < u) (hd : deltaRes Δ hr Z t < u ^ 2)"),
+    ("Calm", "(hu : 0 < u) (h : u ^ 2 < deltaRes Δ hr Z t)", "(hu : 0 < u) (h : deltaRes Δ hr Z t < u ^ 2)"),
     ("Simulation", "(k : ℝ) ≤ κ * (N : ℝ) ^ 2 →\n    ∀ q", "(k : ℝ) ≤ κ * (N : ℝ) ^ 3 →\n    ∀ q"),
     ("Tails", "≤ tail a := by\n  have ht", "≤ tail a / 2 := by\n  have ht"),
     ("Capacity", "atBot, deltaAll Δ hr W t < deltaRes Δ hr Z t", "atBot, deltaRes Δ hr Z t < deltaAll Δ hr W t"),

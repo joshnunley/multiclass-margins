@@ -1,4 +1,4 @@
-import Refute
+import Room
 /-! Finite laws of rows with small errors in all their tests have traced laws as limits. So if no
 traced law exists, the errors cannot be small. -/
 open MeasureTheory ProbabilityTheory Set Filter WithLp Matrix
@@ -24,9 +24,6 @@ theorem bump_v (l j : Fin (r + 1)) : bump Δ l (ofLp (Δ.v j)) = if j = l then 1
   · have h1 : ‖Δ.v j - Δ.v l‖ = √2 := Δ.dir_norm (l := j) (j := l) (Ne.symm h)
     rw [h1]
     exact max_eq_left (by linarith [Real.one_lt_sqrt_two])
-
-/-- The output of a row. The first shift only carries the label. -/
-def exit (u : ℝ) {J : ℕ} (x : Rows r (J + 1)) : Ev r := toLp 2 (∑ j, x.1 j + u • ∑ j : Fin (J + 1), if 0 < j.1 then x.2 j else 0)
 
 theorem exit_cont (u : ℝ) {J : ℕ} : Continuous (exit (r := r) u (J := J)) := by
   refine (PiLp.continuous_toLp 2 _).comp (Continuous.add (by fun_prop) (Continuous.const_smul (continuous_finsetSum _ fun j _ => ?_) u))
@@ -70,8 +67,23 @@ theorem stray_zero {J : ℕ} {x : Rows r (J + 1)} : stray Δ x = 0 ↔ ∃ l, x.
   · rintro ⟨l, h⟩
     exact ⟨l, Finset.mem_univ _, by rw [h, toLp_ofLp, sub_self, norm_zero]⟩
 
+/-- The distance of the output to the cone of its label, at most one, as a continuous function. -/
+def haze (t u : ℝ) {J : ℕ} (x : Rows r (J + 1)) : ℝ := min 1 (∑ l, bump Δ l (x.2 0) * ‖Δ.push t l (exit u x)‖)
+
+theorem haze_cont (t u : ℝ) {J : ℕ} : Continuous (haze Δ t u (J := J)) := by
+  refine continuous_const.min (continuous_finsetSum _ fun l _ => ?_)
+  exact ((bump_cont Δ l).comp ((continuous_apply 0).comp continuous_snd)).mul ((Δ.push_cont (t := t) (l := l)).comp (exit_cont u)).norm
+
+theorem haze_nonneg (t u : ℝ) {J : ℕ} (x : Rows r (J + 1)) : 0 ≤ haze Δ t u x :=
+  le_min zero_le_one (Finset.sum_nonneg fun l _ => mul_nonneg (bump_nonneg Δ l _) (norm_nonneg _))
+
+theorem haze_v {t u : ℝ} {J : ℕ} {x : Rows r (J + 1)} {j : Fin (r + 1)} (h : x.2 0 = ofLp (Δ.v j)) : haze Δ t u x = min 1 ‖Δ.push t j (exit u x)‖ := by
+  rw [haze, h]
+  simp_rw [bump_v]
+  simp
+
 /-- The finite conditions on a law of rows, with error `τ`. -/
-structure Nearly (t u e K τ : ℝ) (J : ℕ) (S : ℕ → Mt r) (κ : Measure (Rows r (J + 1))) : Prop where
+structure Draft (e K τ : ℝ) (J : ℕ) (S : ℕ → Mt r) (κ : Measure (Rows r (J + 1))) : Prop where
   prob : IsProbabilityMeasure κ
   sched : Schedule (J + 1) S
   first : S 1 = 0
@@ -85,15 +97,16 @@ structure Nearly (t u e K τ : ℝ) (J : ℕ) (S : ℕ → Mt r) (κ : Measure (
     a ⬝ᵥ (1 - S (i + 1)) *ᵥ a + e * (a ⬝ᵥ a)
   vertex : ∫ x, stray Δ x ∂κ = 0
   law : ∀ l, |∫ x, bump Δ l (x.2 0) ∂κ - ((r:ℝ) + 1)⁻¹| ≤ τ
+
+/-- The finite conditions with a small loss. -/
+structure Nearly (t u e K τ : ℝ) (J : ℕ) (S : ℕ → Mt r) (κ : Measure (Rows r (J + 1))) : Prop extends Draft Δ e K τ J S κ where
   on : ∫ x, fault Δ t u x ∂κ ≤ τ
 
-/-- **No small errors without a traced law.** -/
-theorem no_chart {t u e : ℝ} {J : ℕ} (hno : ∀ (T : ℕ → Mt r) (ρ : Measure (Rows r (J + 1))), ¬ Traced Δ t u e J T ρ) (K : ℝ) :
-    ∃ τ₀ > 0, ∀ τ, 0 < τ → τ ≤ τ₀ → ∀ S κ, ¬ Nearly Δ t u e K τ J S κ := by
-  by_contra hcon
-  push Not at hcon
-  have hτ : ∀ k : ℕ, (0:ℝ) < 1 / ((k:ℝ) + 1) := fun k => by positivity
-  choose τ hτ0 hτ1 S κ hN using fun k : ℕ => hcon (1 / ((k:ℝ) + 1)) (hτ k)
+/-- **Limits of laws of rows with small errors.** -/
+theorem draft_limit {e K : ℝ} {J : ℕ} {τ : ℕ → ℝ} (hτ0 : ∀ k, 0 < τ k) (hτ1 : ∀ k : ℕ, τ k ≤ 1 / ((k:ℝ) + 1)) {S : ℕ → ℕ → Mt r}
+    {κ : ℕ → Measure (Rows r (J + 1))} (hN : ∀ k, Draft Δ e K (τ k) J (S k) (κ k)) :
+    ∃ (l : Ultrafilter ℕ) (T : ℕ → Mt r) (ρ : Measure (Rows r (J + 1))), Tendsto τ l (𝓝 0) ∧ Loosely Δ e J T ρ ∧ (∀ᵐ x ∂ρ, ∃ j, x.2 0 = ofLp (Δ.v j)) ∧
+      ∀ f : Rows r (J + 1) → ℝ, Continuous f → (∀ x, 0 ≤ f x) → ∀ B, (∀ᶠ k in (l : Filter ℕ), ∫ x, f x ∂(κ k) ≤ B) → Integrable f ρ ∧ ∫ x, f x ∂ρ ≤ B := by
   let l : Ultrafilter ℕ := hyperfilter ℕ
   have hl : (l : Filter ℕ) ≤ atTop := by rw [← Nat.cofinite_eq_atTop]; exact hyperfilter_le_cofinite
   have hτl : Tendsto τ l (𝓝 0) := (squeeze_zero (fun k => (hτ0 k).le) hτ1 tendsto_one_div_add_atTop_nhds_zero_nat).mono_left hl
@@ -138,7 +151,7 @@ theorem no_chart {t u e : ℝ} {J : ℕ} (hno : ∀ (T : ℕ → Mt r) (ρ : Mea
     have h2 : ∫ x, stray Δ x ∂(ρ : Measure (Rows r (J + 1))) = 0 := le_antisymm h1.2 (integral_nonneg (stray_nonneg Δ))
     filter_upwards [(integral_eq_zero_iff_of_nonneg (stray_nonneg Δ) h1.1).mp h2] with x hx
     exact (stray_zero Δ).mp hx
-  refine hno T ρ ⟨inferInstance, hT, ?_, hρ2, hind, fun i hi a => ?_, ?_, ?_⟩
+  refine ⟨l, T, ρ, hτl, ⟨inferInstance, hT, ?_, hρ2, hind, fun i hi a => ?_, ?_⟩, hsup, fun f hf hf0 B hB => Access.weak_le hρ hf hf0 (hint hf) hB⟩
   · ext a b
     refine tendsto_nhds_unique (hST 1 (by omega) a b) ?_
     simp only [(hN _).first]
@@ -181,17 +194,42 @@ theorem no_chart {t u e : ℝ} {J : ℕ} (hno : ∀ (T : ℕ → Mt r) (ρ : Mea
     rw [Measure.map_apply (first_name Δ J) (measurableSet_singleton j), die_single, ← ofReal_measureReal, h3, ENNReal.ofReal_inv_of_pos (by positivity)]
     congr 1
     rw [ENNReal.ofReal_add (Nat.cast_nonneg r) zero_le_one, ENNReal.ofReal_natCast, ENNReal.ofReal_one]
-  · have h1 := fun ε (hε : 0 < ε) => Access.weak_le hρ (fault_cont Δ t u) (fault_nonneg Δ t u) (hint (fault_cont Δ t u))
-      ((hτl.eventually_le_const hε).mono fun k hk => (hN k).on.trans hk)
-    have h2 : ∫ x, fault Δ t u x ∂(ρ : Measure (Rows r (J + 1))) = 0 :=
-      le_antisymm (le_of_forall_pos_le_add fun ε hε => by rw [zero_add]; exact (h1 ε hε).2) (integral_nonneg (fault_nonneg Δ t u))
-    filter_upwards [(integral_eq_zero_iff_of_nonneg (fault_nonneg Δ t u) (h1 1 one_pos).1).mp h2, hsup] with x hx hx2
-    obtain ⟨j, hj⟩ := hx2
-    have h3 : fault Δ t u x = 0 := hx
-    rw [fault_v Δ hj] at h3
-    have h4 : Δ.push t j (exit u x) = 0 := norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-    have h5 := Δ.near_mem (t := t) (l := j) (exit u x)
-    rw [Simplex.near, h4, add_zero] at h5
-    rw [hj, name_v]; exact h5
+
+/-- **No small errors without a traced law.** -/
+theorem no_chart {t u e : ℝ} {J : ℕ} (hno : ∀ (T : ℕ → Mt r) (ρ : Measure (Rows r (J + 1))), ¬ Traced Δ t u e J T ρ) (K : ℝ) :
+    ∃ τ₀ > 0, ∀ τ, 0 < τ → τ ≤ τ₀ → ∀ S κ, ¬ Nearly Δ t u e K τ J S κ := by
+  by_contra hcon
+  push Not at hcon
+  have hτ : ∀ k : ℕ, (0:ℝ) < 1 / ((k:ℝ) + 1) := fun k => by positivity
+  choose τ hτ0 hτ1 S κ hN using fun k : ℕ => hcon (1 / ((k:ℝ) + 1)) (hτ k)
+  obtain ⟨l, T, ρ, hτl, h, hsup, hweak⟩ := draft_limit Δ hτ0 hτ1 fun k => (hN k).toDraft
+  refine hno T ρ ⟨h.prob, h.sched, h.first, h.sq, h.indep, h.late, h.law, ?_⟩
+  have h1 := fun ε (hε : 0 < ε) => hweak _ (fault_cont Δ t u) (fault_nonneg Δ t u) ε ((hτl.eventually_le_const hε).mono fun k hk => (hN k).on.trans hk)
+  have h2 : ∫ x, fault Δ t u x ∂ρ = 0 :=
+    le_antisymm (le_of_forall_pos_le_add fun ε hε => by rw [zero_add]; exact (h1 ε hε).2) (integral_nonneg (fault_nonneg Δ t u))
+  filter_upwards [(integral_eq_zero_iff_of_nonneg (fault_nonneg Δ t u) (h1 1 one_pos).1).mp h2, hsup] with x hx hx2
+  obtain ⟨j, hj⟩ := hx2
+  have h3 : fault Δ t u x = 0 := hx
+  rw [fault_v Δ hj] at h3
+  have h4 : Δ.push t j (exit u x) = 0 := norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
+  have h5 := Δ.near_mem (t := t) (l := j) (exit u x)
+  rw [Simplex.near, h4, add_zero] at h5
+  rw [hj, name_v]; exact h5
+
+/-- **Laws of rows with small errors have a loss**, when their limits have. -/
+theorem no_draft {t u e ε : ℝ} {J : ℕ} (hno : ∀ (T : ℕ → Mt r) (ρ : Measure (Rows r (J + 1))), Loosely Δ e J T ρ →
+    ε < ∫ x, min 1 ‖Δ.push t (name Δ (x.2 0)) (exit u x)‖ ∂ρ) (K : ℝ) :
+    ∃ τ₀ > 0, ∀ τ, 0 < τ → τ ≤ τ₀ → ∀ S κ, Draft Δ e K τ J S κ → ε < ∫ x, haze Δ t u x ∂κ := by
+  by_contra hcon
+  push Not at hcon
+  have hτ : ∀ k : ℕ, (0:ℝ) < 1 / ((k:ℝ) + 1) := fun k => by positivity
+  choose τ hτ0 hτ1 S κ hN hle using fun k : ℕ => hcon (1 / ((k:ℝ) + 1)) (hτ k)
+  obtain ⟨l, T, ρ, hτl, h, hsup, hweak⟩ := draft_limit Δ hτ0 hτ1 hN
+  refine (hno T ρ h).not_ge ?_
+  refine le_trans (le_of_eq (integral_congr_ae ?_)) (hweak _ (haze_cont Δ t u) (haze_nonneg Δ t u) ε (Eventually.of_forall hle)).2
+  filter_upwards [hsup] with x hx
+  obtain ⟨j, hj⟩ := hx
+  rw [haze_v Δ hj, hj, name_v]
 end Multi
 #print axioms Multi.no_chart
+#print axioms Multi.no_draft
