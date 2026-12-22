@@ -1,13 +1,6 @@
-import Value
-import Cooling
-import Grid
-import Calibration
-import Cubic
-import Upper
-import SeparationCost
-import Soft
+import All
 import Lean
-/-! Supplementary dependency diagnostic. Traverse references in declaration
+/-! Dependencies between theorems. Traverse references in declaration
 bodies inside the Multi namespace, including opaque theorem proofs.
 Type signatures alone are not traversed as separate dependencies. -/
 open Lean
@@ -129,7 +122,41 @@ def tests : List (Name × List Name × List Name) :=
      `Multi.Rare.change_basis], [`Multi.Rare.comparison]),
    (`Multi.Rare.upper_load,
     [`Multi.Rare.missing,
-     `Multi.Rare.price_volume], [`Multi.Rare.comparison])]
+     `Multi.Rare.price_volume], [`Multi.Rare.comparison]),
+   -- the results for random samples
+   (`Multi.unrestricted,
+    [`Multi.loss_below,
+     `Multi.fit_above,
+     `Multi.carry,
+     `Multi.deltaAll_curve], [`Multi.deltaRes]),
+   (`Multi.both_classes,
+    [`Multi.rows_meet,
+     `Multi.survey_exists,
+     `Multi.few_questions], [`Multi.PressureFormula, `Multi.Simulation, `Multi.Confinement]),
+   (`Multi.products_miss,
+    [`Multi.products_floor,
+     `Multi.loss_floor,
+     `Multi.no_chart,
+     `Multi.slack_exists], [`Multi.PressureFormula, `Multi.Simulation, `Multi.Confinement]),
+   (`Multi.stable_miss,
+    [`Multi.region_floor,
+     `Multi.trim_exists,
+     `Multi.unroll_traced,
+     `Multi.Confinement], [`Multi.PressureFormula, `Multi.Simulation]),
+   (`Multi.surveys_miss,
+    [`Multi.products_floor,
+     `Multi.shortfall_near,
+     `Multi.Simulation], [`Multi.PressureFormula, `Multi.Confinement]),
+   (`Multi.all_le_res,
+    [`Multi.unrestricted,
+     `Multi.products_meet,
+     `Multi.haar_frame], [`Multi.Simulation, `Multi.Confinement]),
+   (`Multi.res_eq_base, [`Multi.base_le_res], [`Multi.PressureFormula]),
+   (`Multi.all_cubic, [`Multi.all_ge_cube], [`Multi.PressureFormula]),
+   (`Multi.res_cubic, [`Multi.mild_spread], [`Multi.PressureFormula]),
+   (`Multi.res_ge_tail, [`Multi.tail], [`Multi.PressureFormula, `Multi.Confinement]),
+   (`Multi.res_le_tail, [`Multi.corr_le_tail], [`Multi.PressureFormula, `Multi.Confinement]),
+   (`Multi.all_ge_tail, [`Multi.tail], [`Multi.PressureFormula, `Multi.Confinement])]
 
 set_option maxHeartbeats 2000000 in
 run_cmd do

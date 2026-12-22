@@ -1,0 +1,171 @@
+Multi.Transport.calibrate reaches 5 project constants including itself
+    Multi.Transport.calibrate -> Multi.Transport.scaled
+    NO ROUTE to Multi.Transport.Plan.all_rows
+Multi.Game.value reaches 28 project constants including itself
+    Multi.Game.value -> Multi.Game.cost_worst -> Multi.Game.cost_test
+    Multi.Game.value -> Multi.Game.cost_worst
+    Multi.Game.value -> Multi.Game.cost_worst -> Multi.Game.cost_test -> Multi.Trial.squared
+    Multi.Game.value -> Multi.Game.pos -> Multi.Game.lower
+    Multi.Game.value -> Multi.Game.le_worst
+    NO ROUTE to Multi.Game.increasing
+Multi.Game.inverse reaches 34 project constants including itself
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.increasing
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.increasing -> Multi.Game.uniform
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.increasing -> Multi.Trial.convex
+    Multi.Game.inverse -> Multi.Game.root_lipschitz
+    Multi.Game.inverse -> Multi.Game.root_lipschitz -> Multi.Game.shift -> Multi.Trial.shift
+    Multi.Game.inverse -> Multi.Game.strict
+    NO ROUTE to Multi.Game.value
+Multi.Game.stronger reaches 26 project constants including itself
+    Multi.Game.stronger -> Multi.Game.shift
+    Multi.Game.stronger -> Multi.Game.pos
+    NO ROUTE to Multi.Game.inverse
+Multi.LawTest.scaling reaches 40 project constants including itself
+    Multi.LawTest.scaling -> Multi.LawTest.obstruction
+    Multi.LawTest.scaling -> Multi.LawTest.obstruction -> Multi.LawTest.away
+    Multi.LawTest.scaling -> Multi.Trial.squared -> Multi.Trial.entry
+    Multi.LawTest.scaling -> Multi.Trial.squared
+    NO ROUTE to Multi.Game.value
+Multi.Region.price_close reaches 24 project constants including itself
+    Multi.Region.price_close -> Multi.Region.simultaneous
+    Multi.Region.price_close -> Multi.Region.simultaneous -> Multi.Region.joint -> Multi.Region.dual
+    Multi.Region.price_close -> Multi.Region.simultaneous -> Multi.Region.joint
+    Multi.Region.price_close -> Multi.Region.simultaneous -> Multi.Region.joint -> Multi.Region.mixture
+    NO ROUTE to Multi.LawTest.scaling
+Multi.Transport.Plan.all_rows reaches 102 project constants including itself
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction -> Multi.Transport.coupling
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction -> Multi.Transport.coupling -> Multi.Transport.Entry.Valid.bound
+    Multi.Transport.Plan.all_rows -> Multi.Transport.Plan.correction -> Multi.Transport.coupling -> Multi.Transport.Entry.Valid.rows
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.repair
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.descent
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.contraction
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.tangent_bound
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.Run.Estimates.step -> Multi.Patch.tangent_bound -> Multi.Patch.tangent_gram
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames -> Multi.Patch.frame_next
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames -> Multi.Patch.frame_next -> Multi.Patch.normalizes
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.Patch.Run.Estimates.iterate -> Multi.Patch.frames -> Multi.Patch.frame_next -> Multi.Patch.retract
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.transfer
+    Multi.Transport.Plan.all_rows -> Multi.Patch.Run.Estimates.everyRow -> Multi.transfer -> Multi.difference
+    NO ROUTE to Multi.logarithmic
+Multi.Tilt.full reaches 97 project constants including itself
+    Multi.Tilt.full -> Multi.Tilt.test
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Terminal.gain
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Terminal.absorb
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.Symmetric.expand
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.Symmetric.expand -> Multi.Completion.Symmetric.local_bound
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.Symmetric.expand -> Multi.Completion.Symmetric.local_bound -> Multi.variation
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.crossing
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.far_normal
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.crossing -> Multi.Projection.lipR
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Tilt.pointwise -> Multi.Completion.allowance -> Multi.Completion.reopt -> Multi.Projection.saved -> Multi.Projection.crossing -> Multi.Projection.lipR -> Multi.Projection.firm
+    Multi.Tilt.full -> Multi.Tilt.test -> Multi.Trial.squared
+    Multi.Tilt.full -> Multi.Game.below
+    NO ROUTE to Multi.smooth_upper
+Multi.smooth_upper reaches 66 project constants including itself
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint -> Multi.Projection.cross
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint -> Multi.Projection.remainder
+    Multi.smooth_upper -> Multi.Projection.Smoothing.smoothing -> Multi.Projection.smoothPoint -> Multi.Projection.cross -> Multi.Projection.lipP
+    Multi.smooth_upper -> Multi.saving
+    Multi.smooth_upper -> Multi.saving -> Multi.variance
+    Multi.smooth_upper -> Multi.smooth_scale
+    Multi.smooth_upper -> Multi.Game.upper
+    NO ROUTE to Multi.Tilt.full
+Multi.Rare.comparison reaches 61 project constants including itself
+    Multi.Rare.comparison -> Multi.Rare.second_moment
+    Multi.Rare.comparison -> Multi.Rare.capacity
+    Multi.Rare.comparison -> Multi.Rare.all_schedules
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.weighted
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal -> Multi.Rare.Grid.summation
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal -> Multi.Rare.Grid.summation -> Multi.Rare.Grid.predict
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.weighted -> Multi.Rare.dual_step
+    Multi.Rare.comparison -> Multi.Rare.all_schedules -> Multi.Rare.Detects.lower -> Multi.Rare.Grid.obstruction -> Multi.Rare.Grid.reciprocal -> Multi.Rare.Grid.summation -> Multi.Rare.refund
+    NO ROUTE to Multi.Rare.label_exponent
+    NO ROUTE to Multi.Rare.upper_load
+Multi.Rare.label_exponent reaches 21 project constants including itself
+    Multi.Rare.label_exponent -> Multi.Rare.Cutoff.overlap
+    Multi.Rare.label_exponent -> Multi.Rare.Cutoff.overlap -> Multi.Rare.Cutoff.all_z
+    Multi.Rare.label_exponent -> Multi.Rare.Cutoff.overlap -> Multi.Rare.Cutoff.all_z -> Multi.Rare.small_z
+    Multi.Rare.label_exponent -> Multi.Rare.hadamard
+    Multi.Rare.label_exponent -> Multi.Rare.hadamard -> Multi.Rare.logtrace
+    Multi.Rare.label_exponent -> Multi.Rare.change_basis
+    NO ROUTE to Multi.Rare.comparison
+Multi.Rare.upper_load reaches 3 project constants including itself
+    Multi.Rare.upper_load -> Multi.Rare.missing
+    Multi.Rare.upper_load -> Multi.Rare.price_volume
+    NO ROUTE to Multi.Rare.comparison
+Multi.unrestricted reaches 442 project constants including itself
+    Multi.unrestricted -> Multi.loss_below
+    Multi.unrestricted -> Multi.fit_above
+    Multi.unrestricted -> Multi.fit_above -> Multi.fit_labels -> Multi.fit_step -> Multi.targets' -> Multi.targets -> Multi.carry
+    Multi.unrestricted -> Multi.deltaAll_curve
+    NO ROUTE to Multi.deltaRes
+Multi.both_classes reaches 472 project constants including itself
+    Multi.both_classes -> Multi.products_meet -> Multi.rows_meet
+    Multi.both_classes -> Multi.survey_exists
+    Multi.both_classes -> Multi.few_questions
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Simulation
+    NO ROUTE to Multi.Confinement
+Multi.products_miss reaches 550 project constants including itself
+    Multi.products_miss -> Multi.products_floor
+    Multi.products_miss -> Multi.products_floor -> Multi.loss_floor
+    Multi.products_miss -> Multi.products_floor -> Multi.loss_floor -> Multi.no_chart
+    Multi.products_miss -> Multi.products_floor -> Multi.loss_floor -> Multi.slack_exists
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Simulation
+    NO ROUTE to Multi.Confinement
+Multi.stable_miss reaches 580 project constants including itself
+    Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor
+    Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor -> Multi.trim_exists
+    Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor -> Multi.mend_traced -> Multi.unroll_traced
+    Multi.stable_miss -> Multi.Confinement
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Simulation
+Multi.surveys_miss reaches 583 project constants including itself
+    Multi.surveys_miss -> Multi.surveys_floor -> Multi.products_floor
+    Multi.surveys_miss -> Multi.surveys_floor -> Multi.shortfall_near
+    Multi.surveys_miss -> Multi.Simulation
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Confinement
+Multi.all_le_res reaches 608 project constants including itself
+    Multi.all_le_res -> Multi.unrestricted
+    Multi.all_le_res -> Multi.products_meet
+    Multi.all_le_res -> Multi.haar_frame
+    NO ROUTE to Multi.Simulation
+    NO ROUTE to Multi.Confinement
+Multi.res_eq_base reaches 355 project constants including itself
+    Multi.res_eq_base -> Multi.base_le_res
+    NO ROUTE to Multi.PressureFormula
+Multi.all_cubic reaches 411 project constants including itself
+    Multi.all_cubic -> Multi.all_ge_cube
+    NO ROUTE to Multi.PressureFormula
+Multi.res_cubic reaches 478 project constants including itself
+    Multi.res_cubic -> Multi.res_le_bent -> Multi.bent_cost -> Multi.bent_spread -> Multi.mild_spread
+    NO ROUTE to Multi.PressureFormula
+Multi.res_ge_tail reaches 410 project constants including itself
+    Multi.res_ge_tail -> Multi.tail
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Confinement
+Multi.res_le_tail reaches 375 project constants including itself
+    Multi.res_le_tail -> Multi.corr_le_tail
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Confinement
+Multi.all_ge_tail reaches 336 project constants including itself
+    Multi.all_ge_tail -> Multi.tail
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Confinement
+Proof dependency routes passed.

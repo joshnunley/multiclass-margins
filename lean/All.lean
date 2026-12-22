@@ -95,6 +95,7 @@ import Trim
 import Turn
 import Unroll
 import Upper
+import Vertices
 import Value
 import Wall
 import Weight

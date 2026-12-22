@@ -1,40 +1,41 @@
 # Reproducing the checks
 
-Run the following command at the root of a clean copy.
-
 ```sh
-python3 -B verify.py
+cd lean
+lake exe cache get
+cd ..
+python3 verify.py --jobs 8
 ```
 
-## Environment
+Use Python 3.10 or newer, Git, and Lean with Lake from elan. [lean-toolchain](lean/lean-toolchain) selects Lean 4.33.1, and the [lock file](lean/lake-manifest.json) selects mathlib at `0df444a360eaa60ab8c11dca51a86af692955474` with its eight dependencies. `MATHLIB_PACKAGES` can name another directory with the same Git checkouts and their compiled files, and `LEAN_BIN` another path to the compiler. `LEAN_COMPILED` can name a copy of the compiled packages on a faster disk, with one folder for each package. The recorded run used such a copy on a node of a Linux cluster.
 
-Use Python 3.10 or newer, Bash, Git, Lean and Lake. Only the Python standard library is used. With elan installed, [lean-toolchain](lean/lean-toolchain) selects Lean 4.33.1 at commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`. The [Lake file](lean/lakefile.toml) and [lock file](lean/lake-manifest.json) select mathlib v4.33.1 at `0df444a360eaa60ab8c11dca51a86af692955474` and its eight transitive dependencies.
+## What the command does
 
-If the project has no dependency cache, the driver invokes `lake exe cache get` under `lean/`. Allow network access and disk space for the compiler, packages and binary cache. For offline use, set `MATHLIB_PACKAGES` to an absolute directory containing the pinned Git checkouts with their built libraries. Use the pinned compiler on PATH or set `LEAN_BIN` to its absolute path. The recorded runs used the offline method on Linux x86-64 with Python 3.12.11. Network bootstrap has not been exercised in those runs.
+1. It runs the exact examples in [tests/exact.py](tests/exact.py).
+2. It compares every file with [evidence/SHA256SUMS](evidence/SHA256SUMS), and checks that no module declares an axiom or contains `sorry`, `native_decide` or similar.
+3. It checks the compiler commit and the revisions of the nine dependencies.
+4. It compiles all modules, copied ones included, into a new temporary directory. Warnings are errors. A module may print only axiom reports, and these may name only `propext`, `Classical.choice` and `Quot.sound`.
+5. [checks/Statements.lean](checks/Statements.lean) displays the main definitions and statements with their axioms. [checks/Routes.lean](checks/Routes.lean) follows references between theorems and checks that some are present and others absent. [checks/Inspect.lean](checks/Inspect.lean) visits every constant of every module, follows all references through mathlib and lists the axioms it reaches. The outputs must equal the stored ones in [evidence](evidence).
+6. It changes six statements, one at a time, and checks that Lean rejects each changed file.
+7. It replays each module of this paper with `leanchecker`, which sends the compiled declarations through the Lean kernel again. The copied modules are not replayed here. Their own repositories do that or describe their checks.
 
-## Replay stages
+`python3 verify.py records` does step 2 and checks the stored outputs, without Lean. `python3 verify.py tests` runs the examples only.
 
-1. [verify.py](verify.py) checks the [source hashes](evidence/sources.sha256), module inventory and import order. It runs the exact diagnostics below.
-2. [check.sh](lean/check.sh) checks the compiler and all nine Git HEADs through [dependencies.py](lean/dependencies.py), then compiles every project module in [dependency order](lean/modules.txt). No previous project output is reused. Local artifacts go into a fresh temporary directory. Warnings are fatal.
-3. The [axiom reader](lean/inspect_reports.py) matches names and complete report order to each module. It accepts only `propext`, `Classical.choice` and `Quot.sound`. The driver tests rejection of a forbidden axiom, a renamed theorem, missing reports and duplicated reports. The script's initial source scan is a guardrail. The named Lean reports supply the transitive axiom dependencies.
-4. [Routes.lean.in](lean/Routes.lean.in) traverses declaration bodies, including opaque theorem proofs, for selected dependencies inside the project. For example the all-row conclusion reaches the polar normalizer. The cubic lower implication reaches the two-completion variation and wall estimate. The strict capacity comparison uses the second-moment and reciprocal-weight inequalities, with separate inputs for the overlap integral. The route checks include expected absences. They do not interpret hypotheses or establish mathematical independence. See [PROOFS.md](PROOFS.md).
-5. The driver rechecks the source inventory and prints `Fresh Lean and exact checks passed.` on success.
+`python3 checks/copies.py --check DIR` compares the copied modules with their sources, where `DIR` holds clones of the three source repositories.
 
-## Exact diagnostics
+## What is trusted
 
-[tests/exact.py](tests/exact.py) uses integers and rational numbers throughout.
+The checks trust the Lean compiler and kernel, the compiled mathlib files from the cache, Python, and the machine. The digests detect changes to a known copy and are not signatures. A successful run says that the displayed statements follow from the three axioms above and from the hypotheses that each statement displays. [PROOFS.md](PROOFS.md) says how the statements relate to the paper.
 
-* For 1,080 projected scores with two through five labels, a sorting algorithm is compared to enumeration of all possible tied sets. It checks the normal orientation and complementary slackness. With opposing labels and two identical scalar features of size two, every sign has a gap of at most −2√2 on one row. The zero classifier meets margin −1. This catches a change from a frame to a norm ball.
-* The affine-cell test extends a segment by twice the tilt, then minimizes the competing quadratic by another projection. It covers both wall crossings and noncrossings. The same test would fail without a reoptimization allowance.
-* A uniform label bit and three independent fair tosses give 16 equally likely outcomes. Let `f` indicate that all four signs are positive. For prices 1/2, 1/2, 3/4, 1 the reciprocal charge is 1/12, below the bound 2/16. Summing squared predictor increments agrees with the residual formula. Weighting each increment by the reciprocal price attains equality in weighted Cauchy. Removing the initial label prediction breaks that inequality. A separate fresh-sign example distinguishes prediction before a draw from prediction after it.
-* In the transport example, two scores agree but their labels disagree on mass 1/100. Projecting to the correct class costs 289/200 in mean square. Both the total error and small-set bounds are checked.
-* A target with tail second moment 1/M above one tests an initial tolerance equal to the selected set fraction. Using one common truncation can make the two sufficient bounds impossible. Two cutoffs work in the required order.
-* For each rank from one to five the normals have Gram `G=(I+11ᵀ)/2`. In those basis coordinates take overlap `R=I−G⁻¹/100`. Direct determinant expansion checks the basis factor. Omitting it fails at every tested rank greater than one.
+## Exact examples
 
-These examples are diagnostics. They do not estimate a Gaussian probability or substitute for a limit argument.
+[tests/exact.py](tests/exact.py) uses integers and rational numbers only.
 
-## Archived evidence and trust boundary
+* For 1,080 projected scores with two through five labels, a sorting algorithm is compared to enumeration of all possible tied sets. With opposing labels and two identical scalar features of size two, every sign has a gap of at most −2√2 on one row, while the zero classifier meets margin −1. This catches a change from a frame to a norm ball.
+* The affine-cell test extends a segment by twice the tilt, then minimizes the competing quadratic by another projection. It covers both wall crossings and noncrossings.
+* A uniform label bit and three fair tosses give 16 equally likely outcomes. The reciprocal charge 1/12 of the event that all four signs are positive is below the bound 2/16. Removing the initial label prediction breaks the weighted Cauchy inequality.
+* In the transport example two scores agree but their labels disagree on mass 1/100. Both the total error and small-set bounds are checked.
+* One common truncation can make the two sufficient bounds of the row correction impossible. Two cutoffs work in the required order.
+* For each rank from one to five, direct determinant expansion checks the basis factor in the overlap bound. Omitting it fails at every tested rank greater than one.
 
-`python3 -B verify.py tests` checks the source inventory and runs the examples only. `python3 -B verify.py records` checks the [record inventory](evidence/records.sha256), parses the [clean transcript](evidence/clean.log) and reruns the report damage tests. It does not compile or rerun the examples.
-
-The recorded allocation used a node-local copy of the toolchain and cached libraries for speed. [mirror.py](evidence/mirror.py) compared each regular file present in that copy against its counterpart in the pinned installation and recorded per-tree aggregates in [mirror.log](evidence/mirror.log). The optional `LEAN_BINARY_MIRROR` variable is for this deployment only. Leave it unset for normal replay. Git HEAD checks do not authenticate binary caches, local edits or compiler provenance. As in a standard Lean build, the toolchain, dependency binaries, interpreter and host environment are trusted. The manifests detect changes relative to a known copy. They are not signatures.
+They are examples, not proofs, and no Lean theorem uses them.

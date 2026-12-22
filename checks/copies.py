@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "lean"
 SOURCES = {
     "Pursuit": ("gaussian-projection-pursuit", "af50011"),
     "Access": ("projection-access", "2f22f042f52172d7656ba2e940faa0e5c4246173"),

@@ -198,7 +198,7 @@ theorem face_gap (a : ℝ) (l j : Fin (r + 1)) (z : Ev r) : Δ.gap (-(Real.sqrt 
 
 /-- The correlation of the displacement with the vector, by the violated scores. -/
 theorem push_corr_face {a : ℝ} (ha : 0 ≤ a) (l : Fin (r + 1)) (z : Ev r) : -⟪Δ.push (-(Real.sqrt 2 * a)) l z, z⟫ ≤
-    ∑ j ∈ Finset.univ.erase l, 2 * (Ioi a).indicator (fun x => (x - a) * x) ⟪face Δ l j, z⟫ := by
+    ∑ j ∈ Finset.univ.erase l, (Ioi a).indicator (fun x => (x - a) * x) ⟪face Δ l j, z⟫ := by
   have h2 : 0 < Real.sqrt 2 := by positivity
   have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt two_pos.le
   rw [Simplex.push, sum_inner, ← Finset.sum_neg_distrib]
@@ -207,22 +207,32 @@ theorem push_corr_face {a : ℝ} (ha : 0 ≤ a) (l : Fin (r + 1)) (z : Ev r) : -
   set x := ⟪face Δ l j, z⟫
   have h3 := Δ.lift_nonneg (t := -(Real.sqrt 2 * a)) (l := l) z
   have h0 := Δ.mul_nonneg (t := -(Real.sqrt 2 * a)) (l := l) z j
-  have h4 : Δ.mul (-(Real.sqrt 2 * a)) l z j ≤ max (Real.sqrt 2 * (x - a)) 0 := by
-    refine max_le_max ?_ le_rfl
-    rw [Simplex.wall, face_gap]; linarith
+  have h4 : 2 * Δ.mul (-(Real.sqrt 2 * a)) l z j ≤ max (Real.sqrt 2 * (x - a)) 0 := by
+    have h5 : Δ.mul (-(Real.sqrt 2 * a)) l z j ≤ Δ.lift (-(Real.sqrt 2 * a)) l z := by
+      rw [← Δ.mul_sum]; exact Finset.single_le_sum (fun i _ => Δ.mul_nonneg z i) hj
+    rcases h0.eq_or_lt with h6 | h6
+    · rw [← h6, mul_zero]; exact le_max_right _ _
+    · have h7 : Δ.mul (-(Real.sqrt 2 * a)) l z j = Δ.wall (-(Real.sqrt 2 * a)) l z j := by
+        rcases max_choice (Δ.wall (-(Real.sqrt 2 * a)) l z j) 0 with h8 | h8
+        · exact h8
+        · rw [Simplex.mul, h8] at h6; exact absurd h6 (lt_irrefl _)
+      refine le_trans ?_ (le_max_left _ _)
+      rw [Simplex.wall, face_gap] at h7
+      linarith
   by_cases hx : a < x
   · rw [indicator_of_mem (show x ∈ Ioi a from hx)]
     rw [max_eq_left (by have := sub_pos.mpr hx; positivity)] at h4
     have hx0 : 0 ≤ x := by linarith
-    calc _ ≤ Real.sqrt 2 * (x - a) * (Real.sqrt 2 * x) := mul_le_mul_of_nonneg_right h4 (mul_nonneg h2.le hx0)
-      _ = (Real.sqrt 2 * Real.sqrt 2) * ((x - a) * x) := by ring
-      _ = _ := by rw [hs]
-  · rw [indicator_of_notMem (show x ∉ Ioi a from hx), mul_zero]
+    have h5 := mul_le_mul_of_nonneg_right h4 (mul_nonneg h2.le hx0)
+    have h6 : Real.sqrt 2 * (x - a) * (Real.sqrt 2 * x) = 2 * ((x - a) * x) := by
+      linear_combination (x - a) * x * hs
+    linarith
+  · rw [indicator_of_notMem (show x ∉ Ioi a from hx)]
     rw [max_eq_right (mul_nonpos_of_nonneg_of_nonpos h2.le (by linarith))] at h4
-    rw [le_antisymm h4 h0, zero_mul]
+    rw [le_antisymm (by linarith) h0, zero_mul]
 
-/-- **The correlation is at most twice the probability of one violation.** -/
-theorem corr_le_tail (hr : 0 < r) {a : ℝ} (ha : 0 ≤ a) : corr Δ (-(Real.sqrt 2 * a)) ≤ 2 * tail a := by
+/-- **The correlation is at most the probability of one violation.** -/
+theorem corr_le_tail (hr : 0 < r) {a : ℝ} (ha : 0 ≤ a) : corr Δ (-(Real.sqrt 2 * a)) ≤ tail a := by
   have hr' : (0:ℝ) < r := by exact_mod_cast hr
   have hm : Measurable fun x : ℝ => (Ioi a).indicator (fun x => (x - a) * x) x := (by fun_prop : Measurable fun x : ℝ => (x - a) * x).indicator measurableSet_Ioi
   have hi : Integrable (fun x : ℝ => (Ioi a).indicator (fun x => (x - a) * x) x) (gaussianReal 0 1) := by
@@ -236,11 +246,11 @@ theorem corr_le_tail (hr : 0 < r) {a : ℝ} (ha : 0 ≤ a) : corr Δ (-(Real.sqr
     rw [← hL] at hi
     refine ⟨hi.comp_measurable hc, ?_⟩
     rw [← excess_tail, ← integral_indicator measurableSet_Ioi, ← hL, integral_map hc.aemeasurable hm.aestronglyMeasurable]
-  have h2 (l : Fin (r + 1)) : -∫ z, ⟪Δ.push (-(Real.sqrt 2 * a)) l z, z⟫ ∂(stdGaussian (Ev r)) ≤ r * (2 * tail a) := by
+  have h2 (l : Fin (r + 1)) : -∫ z, ⟪Δ.push (-(Real.sqrt 2 * a)) l z, z⟫ ∂(stdGaussian (Ev r)) ≤ r * tail a := by
     rw [← integral_neg]
-    have i1 (j) (hj : j ∈ Finset.univ.erase l) := (h1 (Finset.ne_of_mem_erase hj)).1.const_mul 2
+    have i1 (j) (hj : j ∈ Finset.univ.erase l) := (h1 (Finset.ne_of_mem_erase hj)).1
     refine (integral_mono (push_corr_int Δ _ l).neg (integrable_finsetSum _ i1) (push_corr_face Δ ha l)).trans (le_of_eq ?_)
-    rw [integral_finsetSum _ i1, Finset.sum_congr rfl fun j hj => by rw [integral_const_mul, (h1 (Finset.ne_of_mem_erase hj)).2], Finset.sum_const,
+    rw [integral_finsetSum _ i1, Finset.sum_congr rfl fun j hj => (h1 (Finset.ne_of_mem_erase hj)).2, Finset.sum_const,
       Finset.card_erase_of_mem (Finset.mem_univ l), Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel, nsmul_eq_mul]
   have h3 := mean_le h2
   have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : 0 ≤ (r:ℝ)⁻¹)
@@ -249,7 +259,7 @@ theorem corr_le_tail (hr : 0 < r) {a : ℝ} (ha : 0 ≤ a) : corr Δ (-(Real.sqr
   rw [inv_mul_cancel_left₀ hr'.ne']
 
 /-- **Theorem 2, restricted threshold, from above.** -/
-theorem res_le_tail (hr : 0 < r) (Z : Paths r) {a : ℝ} (ha : 0 ≤ a) : deltaRes Δ hr Z (-(Real.sqrt 2 * a)) ≤ 2 * tail a := by
+theorem res_le_tail (hr : 0 < r) (Z : Paths r) {a : ℝ} (ha : 0 ≤ a) : deltaRes Δ hr Z (-(Real.sqrt 2 * a)) ≤ tail a := by
   have ht : -(Real.sqrt 2 * a) ≤ 0 := neg_nonpos.mpr (by positivity)
   refine (res_le_max Δ hr Z _).trans (max_le ?_ (corr_le_tail Δ hr ha))
   refine le_trans ?_ (corr_le_tail Δ hr ha)

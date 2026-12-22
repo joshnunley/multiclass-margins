@@ -1,35 +1,60 @@
 # Multiclass separation at every real margin
 
-Proof companion for Joshua Nunley's paper, prepared for version 1.0.0.
+Lean companion for Joshua Nunley's paper, [Hexagon 2612.05531](https://hexagonmath.org/abs/2612.05531).
 
-How well can an orthonormal score frame fit independent uniform labels in a Gaussian sample? The paper studies the limiting dimension per observation, with the number of classes fixed and no intercept. It treats unrestricted choice, stability of the ordered frame and access to a vanishing fraction of the matrix through adaptive scalar linear measurements. The last two give the same critical curve. At negative margins both curves rise above the continued squared-distance formula. For sufficiently negative margins the two curves separate.
+How large a margin can orthonormal score directions fit to independent uniform labels on a Gaussian sample? The paper gives the critical dimension per observation at every real margin, for unrestricted choice of the frame and for two restrictions: stability to noise, and access through $o(nd)$ adaptive scalar measurements.
 
-**Verification is partial.** The Lean files prove specific implications in the paper. The underlying projection laws, the finite-label extension, the probabilistic estimates and the passage to the random sample require written proofs. Neither headline theorem is verified end to end. This repository contains no proof by numerical approximation.
+[From the paper to Lean](PROOFS.md) · [Reproducing the checks](VERIFY.md) · [Statements as Lean displays them](evidence/Statements.log)
+
+## What is proved
+
+**One statement of the paper is not proved in Lean:** the lower bound for the unrestricted capacity in Theorem 2, $p\,\alpha_{\rm all}(t)\ge\log a+\log\log a-O(1)$. The strict separation of the two curves at very negative margins depends on it, so it is not proved here either. Both rest on the written proof.
+
+Three hypotheses stand for results that are proved on paper only. They are definitions in the Lean files and appear in every statement that uses them.
+
+| Hypothesis | What it says | Source |
+|---|---|---|
+| `PressureTheorem` | The pressure formula for a frame with independent uniform labels | Theorem 1 of [2612.05214](https://hexagonmath.org/abs/2612.05214) |
+| `Simulation` | $o(nd)$ scalar questions can be simulated by few matrix products | Theorem 10 of [Zhang and Sun](https://arxiv.org/abs/2612.24697) |
+| `Confinement` | The labelled outputs of stable procedures approach the laws of the prediction problem | First half of Lemma 3 of the paper, for the first restriction |
+
+| Claim in the paper | Lean | Needs |
+|---|---|---|
+| Both curves are continuous and strictly increasing from zero to infinity | `deltaAll_curve`, `deltaRes_curve` | nothing |
+| $\delta_{\rm res}=c$ for $t\ge0$ | `res_eq_base` | nothing |
+| $c+C^{-1}\lvert t\rvert^3\le\delta_{\rm all}$ and $\delta_{\rm res}\le c+C\lvert t\rvert^3$ near zero | `all_cubic`, `res_cubic` | nothing |
+| $c<\delta_{\rm all}$ for $t<0$ | `all_gt_base` | nothing |
+| $\delta_{\rm all}\le\delta_{\rm res}$, so $\delta_{\rm all}=c$ for $t\ge0$ | `all_le_res`, `all_eq_base`, `thresholds` | `PressureTheorem` |
+| Theorem 1, unrestricted choice, both directions | `unrestricted` | `PressureTheorem` |
+| Theorem 1, restricted choice, success on every row with $O(\log n)$ products by one sequence that meets both restrictions | `both_classes` | nothing |
+| Theorem 1, failure for matrix products with $o(d)$ columns in total | `products_miss` | nothing |
+| Theorem 1, failure for $o(nd)$ scalar questions | `surveys_miss` | `Simulation` |
+| Theorem 1, failure for stable procedures | `stable_miss` | `Confinement` |
+| Theorem 2, $p\,\alpha_{\rm res}=\Theta(1)$ | `res_le_tail`, `res_ge_tail` | nothing |
+| Theorem 2, $p\,\alpha_{\rm all}\le\log a+\log\log a+O(1)$ | `all_ge_tail` | nothing |
+| Theorem 2, $p\,\alpha_{\rm all}\ge\log a+\log\log a-O(1)$ | **not proved** | |
+
+No file contains `sorry`, an added axiom or `native_decide`.
 
 ## Replay
 
-Use Python 3.10 or later, Bash and elan with the pinned Lean toolchain. Run from the root of a clean checkout.
+You need Python 3.10 or later, Git and [elan](https://github.com/leanprover/elan).
 
 ```sh
-python3 -B verify.py
+cd lean
+lake exe cache get
+cd ..
+python3 verify.py
 ```
 
-The command checks the source inventory, runs rational diagnostics, fetches the mathlib cache on first use if needed, compiles the local modules into a new temporary directory, inspects named axiom reports, traces selected proof dependencies and exercises negative controls. Read [replay instructions](VERIFY.md) for cache assumptions, log-only checks and limitations.
+This compiles every module in a new directory with warnings as errors, follows every constant to its axioms, compares the displayed statements with the stored ones, replays this paper's modules in the Lean kernel and checks that changed statements are rejected. `python3 verify.py records` checks the stored records without Lean. See [VERIFY.md](VERIFY.md).
 
-## Where to start
+## Folders
 
-* [Proof guide](PROOFS.md) connects the statements and assumptions to the paper, equation by equation.
-* [Threshold formulas](lean/Value.lean) and [inversion](lean/Inverse.lean) handle nonattained infima and the order of the extrema.
-* [Simultaneous feasibility](lean/Separation.lean) and [finite grid](lean/Grid.lean) implement the separation argument.
-* [Transport to a margin](lean/Transfer.lean) combines labeled coupling estimates with [orthonormalization](lean/Polar.lean) and local descent estimates.
-* [Negative lower correction](lean/Cubic.lean) combines [projection geometry](lean/Wall.lean) and [two completions](lean/Pair.lean). The [upper correction](lean/Upper.lean) uses the loss from averaging two Jacobians.
-* [Restricted obstruction](lean/Rare.lean), [logarithmic determinant estimate](lean/Determinant.lean), [large overlaps](lean/Basis.lean) and [load comparison](lean/SeparationCost.lean) give parts of the rare-event argument.
-* [Exact diagnostics](tests/exact.py), [pinned sources](evidence/sources.sha256) and [recorded replay](evidence/clean.log) are separate from the proofs.
+* [lean](lean) holds the modules of this paper. [Order.lean](lean/Order.lean), [Choose.lean](lean/Choose.lean) and [Classes.lean](lean/Classes.lean) are good places to start.
+* [lean/Pursuit](lean/Pursuit), [lean/Access](lean/Access) and [lean/Bands](lean/Bands) are copies of modules from [gaussian-projection-pursuit](https://github.com/joshnunley/gaussian-projection-pursuit), [projection-access](https://github.com/joshnunley/projection-access) and [empty-bands](https://github.com/joshnunley/empty-bands). Only their import lines differ. [checks/copies.py](checks/copies.py) has the commits and compares the copies with them.
+* [v1.0.0](https://github.com/joshnunley/multiclass-margins/tree/v1.0.0) is the companion cited by version 1 of the paper. Its 36 modules are unchanged here.
 
-For example, with three labels the distance calculation at zero margin gives 5/12 per score dimension. The relevant sector has angle 120 degrees and its polar has angle 60 degrees. In [Derivative.lean](lean/Derivative.lean), `Multi.wedge` checks the arithmetic from those angles and the equality of the two energies. The geometric description and Gaussian weighting are written inputs.
+## Who wrote this
 
-## Provenance
-
-The paper cites [Gaussian projection pursuit with several fitted scores](https://hexagonmath.org/2612.05214v1) for the marked unrestricted input and *Stable Gaussian projections and adaptive linear measurements* for the unmarked restricted input. The retraction and local descent arguments in [Frame](lean/Frame.lean) and [Descent](lean/Descent.lean) adapt selected results from the same author's *Empty bands in Gaussian samples* companion. All required local proof sources are included. No other paper repository is needed to run these checks.
-
-OpenAI Codex (GPT-6) contributed to the mathematical arguments, text, proof code and technical reviews. A successful replay establishes the declarations and diagnostics described here. It does not certify the paper's entire mathematical content.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and wrote the 36 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and the thresholds in Lean (66 of the 102 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The three source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.
