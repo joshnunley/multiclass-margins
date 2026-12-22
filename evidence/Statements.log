@@ -78,33 +78,6 @@ fun r =>
         0 < α →
           Filter.Tendsto (fun k => ↑(n k) / ↑(d k)) Filter.atTop (nhds α) →
             (∀ (k : ℕ), Projection.Rotation.Invariant (σ k)) → Multi.PressureFormula σ α
-def Multi.Simulation : Prop :=
-∀ (C₀ : ℝ),
-  0 < C₀ →
-    ∃ b₀ C c,
-      0 < b₀ ∧
-        0 < C ∧
-          0 < c ∧
-            ∀ (b : ℝ),
-              0 < b →
-                b < b₀ →
-                  ∃ N₀,
-                    ∀ (N n d r k : ℕ),
-                      N₀ ≤ N →
-                        ↑n + ↑d ≤ C₀ * ↑N →
-                          ↑k ≤ b ^ (5 / 2) * ↑N ^ 2 →
-                            ∀ (S : Multi.Survey Unit n d r),
-                              ∃ Ω x ν,
-                                ∃ (_ : MeasureTheory.IsProbabilityMeasure ν),
-                                  ∃ m P Γ,
-                                    ↑m ≤ 2 * ↑k / (b ^ (3 / 2) * ↑N) ∧
-                                      MeasureTheory.Measure.map Prod.fst Γ = Access.Exposure.gmat (Fin n) (Fin d) ∧
-                                        MeasureTheory.Measure.map Prod.snd Γ =
-                                            ν.prod (Access.Exposure.gmat (Fin n) (Fin d)) ∧
-                                          (∀ᵐ (x_2 : Matrix (Fin n) (Fin d) ℝ × Ω × Matrix (Fin n) (Fin d) ℝ) ∂Γ,
-                                              S.output k () x_2.1 = P.output m x_2.2.1 x_2.2.2) ∧
-                                            Γ {x | ¬Band.Big (C * b ^ (1 / 8) * √↑N) (x.1 - x.2.2)} ≤
-                                              ENNReal.ofReal (Real.exp (-(c * √b * ↑N)))
 def Multi.Confinement : ℕ → Prop :=
 fun r =>
   ∀ (u : ℝ),
@@ -296,49 +269,89 @@ Multi.paths_exist : ∀ (r : ℕ), Nonempty (Multi.Paths r)
                             {x | Multi.shortfall Δ t (ℓ k x.1) x.2 ((P k).output (m k) x.1 x.2) ≤ ε})
                         Filter.atTop (nhds 0)
 'Multi.products_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Multi.surveys_floor : ∀ {r : ℕ} (Δ : Multi.Simplex r),
-  Multi.Simulation →
-    ∀ (hr : 0 < r) (Z : Multi.Paths r) {t u : ℝ},
-      0 < u →
-        u ^ 2 < Multi.deltaRes Δ hr Z t →
-          ∃ ε > 0,
-            ∃ κ > 0,
-              ∃ D₀,
-                ∀ (n d k : ℕ),
-                  0 < n →
-                    D₀ ≤ d →
-                      |√(↑d / ↑n) - u| ≤ κ →
-                        ↑k ≤ κ * (↑n * ↑d) →
-                          ∀ (Ω : Type u_1) [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-                            [MeasureTheory.IsProbabilityMeasure μ] (S : Multi.Survey Ω n d r)
-                            (ℓ : Ω → Fin n → Fin (r + 1)),
-                            Measurable ℓ →
-                              (μ.prod (Access.Exposure.gmat (Fin n) (Fin d)))
-                                  {x | Multi.shortfall Δ t (ℓ x.1) x.2 (S.output k x.1 x.2) ≤ ε} ≤
-                                ENNReal.ofReal (Real.exp (-(κ * ↑d))) + ENNReal.ofReal (Real.exp (-(κ * ↑d))) +
-                                  μ {ω | ∃ a, κ < |Multi.share (ℓ ω) a - (↑r + 1)⁻¹|}
+@Simulate.questions_by_products : ∀ {C₀ ε : ℝ},
+  0 < C₀ →
+    0 < ε →
+      ∃ κ > 0,
+        ∃ a > 0,
+          ∃ N₀,
+            ∀ (N n d k : ℕ),
+              N₀ ≤ N →
+                ↑n + ↑d ≤ C₀ * ↑N →
+                  ↑k ≤ κ * ↑N ^ 2 →
+                    ∀ (q : ℕ → Unit × (ℕ → ℝ) → Matrix (Fin n) (Fin d) ℝ),
+                      (∀ (j : ℕ), Measurable (q j)) →
+                        ∃ Ω x ν,
+                          ∃ (_ : MeasureTheory.IsProbabilityMeasure ν),
+                            ∃ m P D Γ,
+                              Measurable D ∧
+                                ↑m ≤ ε * ↑N ∧
+                                  MeasureTheory.Measure.map Prod.fst Γ = Access.Exposure.gmat (Fin n) (Fin d) ∧
+                                    MeasureTheory.Measure.map Prod.snd Γ =
+                                        ν.prod (Access.Exposure.gmat (Fin n) (Fin d)) ∧
+                                      (∀ᵐ (x_2 : Matrix (Fin n) (Fin d) ℝ × Ω × Matrix (Fin n) (Fin d) ℝ) ∂Γ,
+                                          Multi.tell q () x_2.1 k = D (x_2.2.1, P.replies x_2.2.1 x_2.2.2 m)) ∧
+                                        Γ {x | ¬Band.Big (ε * √↑N) (x.1 - x.2.2)} ≤
+                                          ENNReal.ofReal (Real.exp (-(a * ↑N)))
+'Simulate.questions_by_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.survey_by_products : ∀ {C₀ ε : ℝ},
+  0 < C₀ →
+    0 < ε →
+      ∃ κ > 0,
+        ∃ a > 0,
+          ∃ N₀,
+            ∀ (N n d r k : ℕ),
+              N₀ ≤ N →
+                ↑n + ↑d ≤ C₀ * ↑N →
+                  ↑k ≤ κ * ↑N ^ 2 →
+                    ∀ (S : Multi.Survey Unit n d r),
+                      ∃ Ω x ν,
+                        ∃ (_ : MeasureTheory.IsProbabilityMeasure ν),
+                          ∃ m P Γ,
+                            ↑m ≤ ε * ↑N ∧
+                              MeasureTheory.Measure.map Prod.fst Γ = Access.Exposure.gmat (Fin n) (Fin d) ∧
+                                MeasureTheory.Measure.map Prod.snd Γ = ν.prod (Access.Exposure.gmat (Fin n) (Fin d)) ∧
+                                  (∀ᵐ (x_2 : Matrix (Fin n) (Fin d) ℝ × Ω × Matrix (Fin n) (Fin d) ℝ) ∂Γ,
+                                      S.output k () x_2.1 = P.output m x_2.2.1 x_2.2.2) ∧
+                                    Γ {x | ¬Band.Big (ε * √↑N) (x.1 - x.2.2)} ≤ ENNReal.ofReal (Real.exp (-(a * ↑N)))
+'Multi.survey_by_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Multi.surveys_floor : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (Z : Multi.Paths r) {t u : ℝ},
+  0 < u →
+    u ^ 2 < Multi.deltaRes Δ hr Z t →
+      ∃ ε > 0,
+        ∃ κ > 0,
+          ∃ D₀,
+            ∀ (n d k : ℕ),
+              0 < n →
+                D₀ ≤ d →
+                  |√(↑d / ↑n) - u| ≤ κ →
+                    ↑k ≤ κ * (↑n * ↑d) →
+                      ∀ (Ω : Type u_1) [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+                        [MeasureTheory.IsProbabilityMeasure μ] (S : Multi.Survey Ω n d r) (ℓ : Ω → Fin n → Fin (r + 1)),
+                        Measurable ℓ →
+                          (μ.prod (Access.Exposure.gmat (Fin n) (Fin d)))
+                              {x | Multi.shortfall Δ t (ℓ x.1) x.2 (S.output k x.1 x.2) ≤ ε} ≤
+                            ENNReal.ofReal (Real.exp (-(κ * ↑d))) + ENNReal.ofReal (Real.exp (-(κ * ↑d))) +
+                              μ {ω | ∃ a, κ < |Multi.share (ℓ ω) a - (↑r + 1)⁻¹|}
 'Multi.surveys_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Multi.surveys_miss : ∀ {r : ℕ} (Δ : Multi.Simplex r),
-  Multi.Simulation →
-    ∀ (hr : 0 < r) (Z : Multi.Paths r) {u t : ℝ},
-      0 < u →
-        u ^ 2 < Multi.deltaRes Δ hr Z t →
-          ∃ ε > 0,
-            ∀ {n d : ℕ → ℕ},
-              Access.Growing n d u →
-                ∀ {N : ℕ → ℕ},
-                  Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) →
-                    ∀ (Ω : ℕ → Type u_1) [inst : (k : ℕ) → MeasurableSpace (Ω k)]
-                      (μ : (k : ℕ) → MeasureTheory.Measure (Ω k)) [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
-                      (S : (k : ℕ) → Multi.Survey (Ω k) (n k) (d k) r) (ℓ : (k : ℕ) → Ω k → Fin (n k) → Fin (r + 1)),
-                      (∀ (k : ℕ), Measurable (ℓ k)) →
-                        (∀ (k : ℕ),
-                            MeasureTheory.Measure.map (ℓ k) (μ k) = MeasureTheory.Measure.pi fun x => Multi.die r) →
-                          Filter.Tendsto
-                            (fun k =>
-                              ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
-                                {x | Multi.shortfall Δ t (ℓ k x.1) x.2 ((S k).output (N k) x.1 x.2) ≤ ε})
-                            Filter.atTop (nhds 0)
+@Multi.surveys_miss : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (Z : Multi.Paths r) {u t : ℝ},
+  0 < u →
+    u ^ 2 < Multi.deltaRes Δ hr Z t →
+      ∃ ε > 0,
+        ∀ {n d : ℕ → ℕ},
+          Access.Growing n d u →
+            ∀ {N : ℕ → ℕ},
+              Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) →
+                ∀ (Ω : ℕ → Type u_1) [inst : (k : ℕ) → MeasurableSpace (Ω k)]
+                  (μ : (k : ℕ) → MeasureTheory.Measure (Ω k)) [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                  (S : (k : ℕ) → Multi.Survey (Ω k) (n k) (d k) r) (ℓ : (k : ℕ) → Ω k → Fin (n k) → Fin (r + 1)),
+                  (∀ (k : ℕ), Measurable (ℓ k)) →
+                    (∀ (k : ℕ), MeasureTheory.Measure.map (ℓ k) (μ k) = MeasureTheory.Measure.pi fun x => Multi.die r) →
+                      Filter.Tendsto
+                        (fun k =>
+                          ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                            {x | Multi.shortfall Δ t (ℓ k x.1) x.2 ((S k).output (N k) x.1 x.2) ≤ ε})
+                        Filter.atTop (nhds 0)
 'Multi.surveys_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Multi.region_floor : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (Z : Multi.Paths r) {t u : ℝ},
   0 < u →
@@ -375,32 +388,31 @@ Multi.paths_exist : ∀ (r : ℕ), Nonempty (Multi.Paths r)
 'Multi.stable_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Multi.either_class : ∀ {r : ℕ} (Δ : Multi.Simplex r),
   Multi.Confinement r →
-    Multi.Simulation →
-      ∀ (hr : 0 < r) (Z : Multi.Paths r) {u t : ℝ},
-        0 < u →
-          u ^ 2 < Multi.deltaRes Δ hr Z t →
-            ∃ ε > 0,
-              ∀ {n d : ℕ → ℕ},
-                Access.Growing n d u →
-                  ∀ (Ω : ℕ → Type) [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
-                    [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
-                    (Q : (k : ℕ) → Ω k → Matrix (Fin (n k)) (Fin (d k)) ℝ → Matrix (Fin (d k)) (Fin r) ℝ)
-                    (ℓ : (k : ℕ) → Ω k → Fin (n k) → Fin (r + 1)),
-                    (∀ (k : ℕ), Measurable fun x => Q k x.1 x.2) →
-                      (∀ (k : ℕ) (ω : Ω k) (X : Matrix (Fin (n k)) (Fin (d k)) ℝ), (Q k ω X).transpose * Q k ω X = 1) →
-                        (∀ (k : ℕ), Measurable (ℓ k)) →
-                          (∀ (k : ℕ),
-                              MeasureTheory.Measure.map (ℓ k) (μ k) = MeasureTheory.Measure.pi fun x => Multi.die r) →
-                            (Band.Stable μ Q ∨
-                                ∃ N S,
-                                  Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) ∧
-                                    ∀ (k : ℕ) (ω : Ω k) (X : Matrix (Fin (n k)) (Fin (d k)) ℝ),
-                                      (S k).output (N k) ω X = Q k ω X) →
-                              Filter.Tendsto
-                                (fun k =>
-                                  ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
-                                    {x | Multi.shortfall Δ t (ℓ k x.1) x.2 (Q k x.1 x.2) ≤ ε})
-                                Filter.atTop (nhds 0)
+    ∀ (hr : 0 < r) (Z : Multi.Paths r) {u t : ℝ},
+      0 < u →
+        u ^ 2 < Multi.deltaRes Δ hr Z t →
+          ∃ ε > 0,
+            ∀ {n d : ℕ → ℕ},
+              Access.Growing n d u →
+                ∀ (Ω : ℕ → Type) [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+                  [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                  (Q : (k : ℕ) → Ω k → Matrix (Fin (n k)) (Fin (d k)) ℝ → Matrix (Fin (d k)) (Fin r) ℝ)
+                  (ℓ : (k : ℕ) → Ω k → Fin (n k) → Fin (r + 1)),
+                  (∀ (k : ℕ), Measurable fun x => Q k x.1 x.2) →
+                    (∀ (k : ℕ) (ω : Ω k) (X : Matrix (Fin (n k)) (Fin (d k)) ℝ), (Q k ω X).transpose * Q k ω X = 1) →
+                      (∀ (k : ℕ), Measurable (ℓ k)) →
+                        (∀ (k : ℕ),
+                            MeasureTheory.Measure.map (ℓ k) (μ k) = MeasureTheory.Measure.pi fun x => Multi.die r) →
+                          (Band.Stable μ Q ∨
+                              ∃ N S,
+                                Filter.Tendsto (fun k => ↑(N k) / (↑(n k) * ↑(d k))) Filter.atTop (nhds 0) ∧
+                                  ∀ (k : ℕ) (ω : Ω k) (X : Matrix (Fin (n k)) (Fin (d k)) ℝ),
+                                    (S k).output (N k) ω X = Q k ω X) →
+                            Filter.Tendsto
+                              (fun k =>
+                                ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                                  {x | Multi.shortfall Δ t (ℓ k x.1) x.2 (Q k x.1 x.2) ≤ ε})
+                              Filter.atTop (nhds 0)
 'Multi.either_class' depends on axioms: [propext, Classical.choice, Quot.sound]
 @Multi.res_le_tail : ∀ {r : ℕ} (Δ : Multi.Simplex r) (hr : 0 < r) (Z : Multi.Paths r) {a : ℝ},
   0 ≤ a → Multi.deltaRes Δ hr Z (-(√2 * a)) ≤ Multi.tail a

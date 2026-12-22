@@ -118,7 +118,6 @@ Multi.both_classes reaches 472 project constants including itself
     Multi.both_classes -> Multi.survey_exists
     Multi.both_classes -> Multi.few_questions
     NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Simulation
     NO ROUTE to Multi.Confinement
 Multi.products_miss reaches 550 project constants including itself
     Multi.products_miss -> Multi.products_floor
@@ -126,7 +125,6 @@ Multi.products_miss reaches 550 project constants including itself
     Multi.products_miss -> Multi.products_floor -> Multi.loss_floor -> Multi.no_chart
     Multi.products_miss -> Multi.products_floor -> Multi.loss_floor -> Multi.slack_exists
     NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Simulation
     NO ROUTE to Multi.Confinement
 Multi.stable_miss reaches 580 project constants including itself
     Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor
@@ -134,18 +132,27 @@ Multi.stable_miss reaches 580 project constants including itself
     Multi.stable_miss -> Multi.confined_floor -> Multi.region_floor -> Multi.mend_traced -> Multi.unroll_traced
     Multi.stable_miss -> Multi.Confinement
     NO ROUTE to Multi.PressureFormula
-    NO ROUTE to Multi.Simulation
-Multi.surveys_miss reaches 583 project constants including itself
+Multi.surveys_miss reaches 1149 project constants including itself
     Multi.surveys_miss -> Multi.surveys_floor -> Multi.products_floor
     Multi.surveys_miss -> Multi.surveys_floor -> Multi.shortfall_near
-    Multi.surveys_miss -> Multi.Simulation
+    Multi.surveys_miss -> Multi.surveys_floor -> Multi.survey_by_products -> Simulate.questions_by_products
     NO ROUTE to Multi.PressureFormula
     NO ROUTE to Multi.Confinement
+Simulate.questions_by_products reaches 576 project constants including itself
+    Simulate.questions_by_products -> Simulate.close
+    Simulate.questions_by_products -> Simulate.close -> Simulate.norm_tail
+    Simulate.questions_by_products -> Simulate.Setup.X_law -> Simulate.law_one -> Simulate.char_const
+    Simulate.questions_by_products -> Simulate.close -> Simulate.Setup.form_col -> Simulate.Setup.err_col -> Simulate.Chain.error
+    Simulate.questions_by_products -> Simulate.Setup.read_eq -> Simulate.Setup.answers -> Simulate.Setup.done
+    Simulate.questions_by_products -> Simulate.Setup.read_eq -> Simulate.Setup.replies_right
+    Simulate.questions_by_products -> Simulate.Setup.read_eq
+    NO ROUTE to Multi.PressureFormula
+    NO ROUTE to Multi.Confinement
+    NO ROUTE to Multi.deltaRes
 Multi.all_le_res reaches 608 project constants including itself
     Multi.all_le_res -> Multi.unrestricted
     Multi.all_le_res -> Multi.products_meet
     Multi.all_le_res -> Multi.haar_frame
-    NO ROUTE to Multi.Simulation
     NO ROUTE to Multi.Confinement
 Multi.res_eq_base reaches 355 project constants including itself
     Multi.res_eq_base -> Multi.base_le_res
@@ -181,11 +188,9 @@ Multi.all_le_tail reaches 710 project constants including itself
     Multi.all_le_tail -> Multi.fit_chance
     Multi.all_le_tail -> Multi.unrestricted
     Multi.all_le_tail -> Multi.PressureTheorem
-    NO ROUTE to Multi.Simulation
     NO ROUTE to Multi.Confinement
 Multi.all_lt_res reaches 856 project constants including itself
     Multi.all_lt_res -> Multi.all_le_tail
     Multi.all_lt_res -> Multi.res_ge_tail
-    NO ROUTE to Multi.Simulation
     NO ROUTE to Multi.Confinement
 Proof dependency routes passed.

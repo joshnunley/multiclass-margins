@@ -129,6 +129,10 @@ MODULE Bands.RowCorrection 19
 MODULE Fitting 21
 MODULE Random 31
 MODULE Above 44
+MODULE Access.Machine 47
+MODULE Access.Run 26
+MODULE Access.Past 20
+MODULE Adaptive 22
 MODULE Angle 29
 MODULE LowerRes 21
 MODULE Separate 6
@@ -146,9 +150,6 @@ MODULE Calibration 2
 MODULE Access.Region 45
 MODULE Access.Couple 3
 MODULE Access.Marks 35
-MODULE Access.Machine 47
-MODULE Access.Run 26
-MODULE Access.Past 20
 MODULE Access.Sums 16
 MODULE Access.Normal 11
 MODULE Access.Slack 36
@@ -281,8 +282,22 @@ MODULE Reciprocal 44
 MODULE Rare 12
 MODULE Rarity 75
 MODULE Capacity 26
+MODULE Chain 47
 MODULE Survey 62
-MODULE Reduce 16
+MODULE Tensor 23
+MODULE Grow 75
+MODULE Pick 30
+MODULE State 70
+MODULE Inv 50
+MODULE Moves 11
+MODULE Walk 118
+MODULE Rounding 38
+MODULE Opnorm 11
+MODULE Cover 9
+MODULE Couple 80
+MODULE Protocol 72
+MODULE Simulation 12
+MODULE Reduce 14
 MODULE Classes 10
 MODULE Cone 34
 MODULE Cooling 27
@@ -301,4 +316,4 @@ MODULE Upper 8
 MODULE Vertices 2
 MODULE All 0
 AXIOMS Classical.choice Quot.sound propext
-PASS 302 modules, 7574 constants, 5911 theorems, 78406 constants reached
+PASS 317 modules, 8240 constants, 6431 theorems, 79101 constants reached
