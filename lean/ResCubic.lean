@@ -70,14 +70,14 @@ theorem spread_high (hr : 0 < r) : ∃ κ > 0, ∀ t q : ℝ, |t| ≤ 1 → 1 / 
   rw [corr, mul_inv_cancel_left₀ hr']; ring
 
 /-- The smoothed displacement. -/
-def bent (u q : ℝ) (l : Fin (r + 1)) : Ev r → Ev r := soft (Δ.push u l) q
+def bent (u q : ℝ) (l : Fin (r + 1)) : Ev r → Ev r := mild (Δ.push u l) q
 
-theorem bent_tame (u q : ℝ) (l : Fin (r + 1)) : Tame (bent Δ u q l) := soft_tame (push_short Δ u l) q
+theorem bent_tame (u q : ℝ) (l : Fin (r + 1)) : Tame (bent Δ u q l) := mild_tame (push_short Δ u l) q
 
 theorem bent_even (u q : ℝ) : Even Δ (bent Δ u q) := by
   intro i j l z
   have h1 (x g : Ev r) : mix q (flip Δ i j x) (flip Δ i j g) = flip Δ i j (mix q x g) := by simp only [mix, map_add, map_smul]
-  rw [bent, bent, soft, soft, map_smul]
+  rw [bent, bent, mild, mild, map_smul]
   congr 1
   rw [aver, aver, ← (flip_law Δ i j).integral_comp' (f := (flip Δ i j).toHomeomorph.toMeasurableEquiv)]
   have h2 : ∀ g, Δ.push u (Equiv.swap i j l) (mix q (flip Δ i j z) ((flip Δ i j).toHomeomorph.toMeasurableEquiv g)) = flip Δ i j (Δ.push u l (mix q z g)) := fun g => by
@@ -102,7 +102,7 @@ theorem bent_mem (u : ℝ) {q : ℝ} (hq : 0 < q) (l : Fin (r + 1)) (z : Ev r) :
   have e2 : ∫ g, Δ.near u l (mix q z g) ∂(stdGaussian (Ev r)) = Real.sqrt q • (z + bent Δ u q l z) := by
     have z1 := integral_add i2 i1
     rw [e1] at z1
-    rw [bent, soft, smul_add, smul_inv_smul₀ hs.ne']
+    rw [bent, mild, smul_add, smul_inv_smul₀ hs.ne']
     exact z1
   have h1 : u ≤ ⟪Real.sqrt q • (z + bent Δ u q l z), Δ.dir l j⟫ := by
     have i3 : Integrable (fun g => Δ.near u l (mix q z g)) (stdGaussian (Ev r)) := i2.add i1
@@ -172,7 +172,7 @@ theorem bent_mean (hr : 0 < r) {u q : ℝ} (hu : u ≤ 0) (hq0 : 3 / 4 ≤ q) (h
   have hq0' : 0 < q := by linarith
   have h1q : 0 < 1 - q := by linarith
   have hle : base Δ u ≤ corr Δ u := by rw [base_corr]; linarith [mul_nonpos_of_nonpos_of_nonneg hu (raise_nonneg Δ u)]
-  have h2 (l : Fin (r + 1)) := soft_norm (push_short Δ u l) hq0' hq1.le
+  have h2 (l : Fin (r + 1)) := mild_norm (push_short Δ u l) hq0' hq1.le
   have h2' : ∑ l, ∫ z, ‖bent Δ u q l z‖ ^ 2 ∂(stdGaussian (Ev r)) = ∑ l, q⁻¹ * (∫ z, ‖Δ.push u l z‖ ^ 2 ∂(stdGaussian (Ev r)) - spread (Δ.push u l) q) :=
     Finset.sum_congr rfl fun l _ => h2 l
   have h3 := spread_low Δ hr u hq0'.le hq1.le hq
@@ -199,7 +199,7 @@ theorem bent_spread {u q κ : ℝ} (hu : u ≤ 0) (hq0 : 3 / 4 ≤ q) (hq1 : q <
   have hq0' : 0 < q := by linarith
   have h1q : 0 < 1 - q := by linarith
   have h2 : ∑ l, spread (bent Δ u q l) s ≤ ∑ l, (1 - s) * (spread (Δ.push u l) q / (1 - q)) :=
-    Finset.sum_le_sum fun l _ => soft_spread (push_short Δ u l) hq0' hq1 h0 h1
+    Finset.sum_le_sum fun l _ => mild_spread (push_short Δ u l) hq0' hq1 h0 h1
   rw [← Finset.mul_sum, ← Finset.sum_div] at h2
   have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ ((r:ℝ) + 1)⁻¹)
   refine h3.trans ?_

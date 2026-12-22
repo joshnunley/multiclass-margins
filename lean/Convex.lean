@@ -290,26 +290,26 @@ theorem spread_eq (hf : Short f) {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) : sprea
   exact integral_sub i1.integral_prod_left i3
 
 /-- The smoothing of a function, on the scale of the full Gaussian vector. -/
-def soft (f : Ev r → Ev r) (q : ℝ) (z : Ev r) : Ev r := (Real.sqrt q)⁻¹ • aver f q z
+def mild (f : Ev r → Ev r) (q : ℝ) (z : Ev r) : Ev r := (Real.sqrt q)⁻¹ • aver f q z
 
-theorem soft_tame (hf : Short f) (q : ℝ) : Tame (soft f q) := by
+theorem mild_tame (hf : Short f) (q : ℝ) : Tame (mild f q) := by
   have h := (hf.heat q)
-  have hc : Continuous (soft f q) := by
+  have hc : Continuous (mild f q) := by
     have h2 : Continuous fun z : Ev r => heat f q (Real.sqrt q • z) := h.cont.comp (by fun_prop)
     exact h2.const_smul (Real.sqrt q)⁻¹
   refine ⟨hc, |(Real.sqrt q)⁻¹| * |Real.sqrt q|, |(Real.sqrt q)⁻¹| * ‖heat f q 0‖,
     by positivity, by positivity, fun z => ?_⟩
-  rw [soft, norm_smul, Real.norm_eq_abs, aver_heat, mul_assoc, ← mul_add]
+  rw [mild, norm_smul, Real.norm_eq_abs, aver_heat, mul_assoc, ← mul_add]
   refine mul_le_mul_of_nonneg_left ((h.size _).trans (le_of_eq ?_)) (abs_nonneg _)
   rw [norm_smul, Real.norm_eq_abs]
 
-theorem soft_aver (hf : Short f) {q s : ℝ} (q0 : 0 ≤ q) (q1 : q ≤ 1) (h1 : s ≤ 1) (x : Ev r) :
-    aver (soft f q) s x = (Real.sqrt q)⁻¹ • aver f (q * s) x := by
+theorem mild_aver (hf : Short f) {q s : ℝ} (q0 : 0 ≤ q) (q1 : q ≤ 1) (h1 : s ≤ 1) (x : Ev r) :
+    aver (mild f q) s x = (Real.sqrt q)⁻¹ • aver f (q * s) x := by
   have hs : 0 ≤ q * (1 - s) := mul_nonneg q0 (by linarith)
   have h2 := hf.heat_step (a := q * s) hs (by nlinarith) (Real.sqrt (q * s) • x)
   rw [show q * s + q * (1 - s) = q by ring] at h2
   rw [aver]
-  simp only [soft]
+  simp only [mild]
   rw [integral_smul, aver_heat f (q * s), ← h2]
   congr 1
   refine integral_congr_ae (Eventually.of_forall fun g => ?_)
@@ -317,39 +317,39 @@ theorem soft_aver (hf : Short f) {q s : ℝ} (q0 : 0 ≤ q) (q1 : q ≤ 1) (h1 :
   rw [Real.sqrt_mul q0, Real.sqrt_mul q0]
 
 /-- **Smoothing does not increase the normalized residual.** -/
-theorem soft_spread (hf : Short f) {q s : ℝ} (q0 : 0 < q) (q1 : q < 1) (h0 : 0 ≤ s) (h1 : s ≤ 1) :
-    spread (soft f q) s ≤ (1 - s) * (spread f q / (1 - q)) := by
+theorem mild_spread (hf : Short f) {q s : ℝ} (q0 : 0 < q) (q1 : q < 1) (h0 : 0 ≤ s) (h1 : s ≤ 1) :
+    spread (mild f q) s ≤ (1 - s) * (spread f q / (1 - q)) := by
   have hq := Real.sqrt_pos.mpr q0
-  have hT := soft_tame hf q
-  have e1 : spread (soft f q) s = q⁻¹ * (power f q - power f (q * s)) := by
+  have hT := mild_tame hf q
+  have e1 : spread (mild f q) s = q⁻¹ * (power f q - power f (q * s)) := by
     have i1 := (hT.mixL h0 h1).integrable_norm_pow'
     have i2 := (hT.devL h0 h1).integrable_norm_pow'
     have i3 := (hT.averL h0 h1).integrable_norm_pow'
-    have h2 : ∫ p : Ev r × Ev r, ‖soft f q (mix s p.1 p.2)‖ ^ 2 ∂((stdGaussian (Ev r)).prod (stdGaussian (Ev r))) = q⁻¹ * power f q := by
-      have := mix_rot (r := r) (f := fun p : Ev r × Ev r => ‖soft f q p.1‖ ^ 2) ((hT.1.comp continuous_fst).norm.pow 2).aestronglyMeasurable h0 h1
-      rw [this, integral_fun_fst (fun z => ‖soft f q z‖ ^ 2), probReal_univ, one_smul, power, ← integral_const_mul]
+    have h2 : ∫ p : Ev r × Ev r, ‖mild f q (mix s p.1 p.2)‖ ^ 2 ∂((stdGaussian (Ev r)).prod (stdGaussian (Ev r))) = q⁻¹ * power f q := by
+      have := mix_rot (r := r) (f := fun p : Ev r × Ev r => ‖mild f q p.1‖ ^ 2) ((hT.1.comp continuous_fst).norm.pow 2).aestronglyMeasurable h0 h1
+      rw [this, integral_fun_fst (fun z => ‖mild f q z‖ ^ 2), probReal_univ, one_smul, power, ← integral_const_mul]
       refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-      simp only [soft, norm_smul, mul_pow, aver_heat, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt q0.le]
-    have h3 : ∫ x, ‖aver (soft f q) s x‖ ^ 2 ∂(stdGaussian (Ev r)) = q⁻¹ * power f (q * s) := by
+      simp only [mild, norm_smul, mul_pow, aver_heat, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt q0.le]
+    have h3 : ∫ x, ‖aver (mild f q) s x‖ ^ 2 ∂(stdGaussian (Ev r)) = q⁻¹ * power f (q * s) := by
       rw [power, ← integral_const_mul]
       refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-      simp only [soft_aver hf q0.le q1.le h1, norm_smul, mul_pow, aver_heat, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt q0.le]
+      simp only [mild_aver hf q0.le q1.le h1, norm_smul, mul_pow, aver_heat, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt q0.le]
     rw [mul_sub, ← h2, ← h3, spread, integral_prod _ i1, integral_prod _ i2]
-    have e : ∀ x, ∫ y, ‖dev (soft f q) s (x, y)‖ ^ 2 ∂(stdGaussian (Ev r)) =
-        ∫ y, ‖soft f q (mix s x y)‖ ^ 2 ∂(stdGaussian (Ev r)) - ‖aver (soft f q) s x‖ ^ 2 := by
+    have e : ∀ x, ∫ y, ‖dev (mild f q) s (x, y)‖ ^ 2 ∂(stdGaussian (Ev r)) =
+        ∫ y, ‖mild f q (mix s x y)‖ ^ 2 ∂(stdGaussian (Ev r)) - ‖aver (mild f q) s x‖ ^ 2 := by
       intro x
       have hX := hT.slice s x
       have k1 := hX.integrable_norm_pow'
-      have k2 := (ip_int hX (memLp_const (aver (soft f q) s x))).const_mul 2
+      have k2 := (ip_int hX (memLp_const (aver (mild f q) s x))).const_mul 2
       have z1 := integral_sub k1 k2
-      have z2 := integral_add (k1.sub k2) (integrable_const (μ := stdGaussian (Ev r)) (‖aver (soft f q) s x‖ ^ 2))
+      have z2 := integral_add (k1.sub k2) (integrable_const (μ := stdGaussian (Ev r)) (‖aver (mild f q) s x‖ ^ 2))
       simp only [Pi.sub_apply] at z1 z2
       simp only [dev]
       simp_rw [norm_sub_sq_real]
       rw [z2, z1, integral_const_mul]
-      simp_rw [real_inner_comm (aver (soft f q) s x)]
+      simp_rw [real_inner_comm (aver (mild f q) s x)]
       rw [integral_inner (hX.integrable one_le_two)]
-      show _ - 2 * ⟪aver (soft f q) s x, aver (soft f q) s x⟫ + _ = _
+      show _ - 2 * ⟪aver (mild f q) s x, aver (mild f q) s x⟫ + _ = _
       rw [real_inner_self_eq_norm_sq]; simp; ring
     simp_rw [e]
     exact integral_sub i1.integral_prod_left i3
@@ -361,12 +361,12 @@ theorem soft_spread (hf : Short f) {q s : ℝ} (q0 : 0 < q) (q1 : q < 1) (h0 : 0
     _ = _ := by ring
 
 /-- The mean square of the smoothing. -/
-theorem soft_norm (hf : Short f) {q : ℝ} (q0 : 0 < q) (q1 : q ≤ 1) :
-    ∫ z, ‖soft f q z‖ ^ 2 ∂(stdGaussian (Ev r)) = q⁻¹ * (∫ z, ‖f z‖ ^ 2 ∂(stdGaussian (Ev r)) - spread f q) := by
+theorem mild_norm (hf : Short f) {q : ℝ} (q0 : 0 < q) (q1 : q ≤ 1) :
+    ∫ z, ‖mild f q z‖ ^ 2 ∂(stdGaussian (Ev r)) = q⁻¹ * (∫ z, ‖f z‖ ^ 2 ∂(stdGaussian (Ev r)) - spread f q) := by
   have h1 : power f 1 = ∫ z, ‖f z‖ ^ 2 ∂(stdGaussian (Ev r)) := by rw [power]; simp [heat]
   rw [spread_eq hf q0.le q1, ← h1, sub_sub_cancel, power, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-  simp only [soft, norm_smul, mul_pow, aver_heat, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt q0.le]
+  simp only [mild, norm_smul, mul_pow, aver_heat, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt q0.le]
 end Multi
-#print axioms Multi.soft_spread
-#print axioms Multi.soft_norm
+#print axioms Multi.mild_spread
+#print axioms Multi.mild_norm

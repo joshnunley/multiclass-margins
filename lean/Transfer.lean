@@ -44,7 +44,7 @@ variable {T : Type*} [MeasurableSpace T] [PseudoMetricSpace T] [OpensMeasurableS
   {ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-- A pointwise comparison along a coupling gives a comparison of averages. -/
-theorem transfer {w : ι → T} {ν : Measure T} {π : Measure (T × T)} (h : Couples π (emp w) ν) {e : ℝ} (he : 0 ≤ e)
+theorem carry {w : ι → T} {ν : Measure T} {π : Measure (T × T)} (h : Couples π (emp w) ν) {e : ℝ} (he : 0 ≤ e)
     (hπ : ∫⁻ p, edist p.1 p.2 ^ 2 ∂π ≤ ENNReal.ofReal e) {f g : T → ℝ} (hf : Measurable f) (hf0 : ∀ x, 0 ≤ f x)
     (hg0 : ∀ x, 0 ≤ g x) (hg : Integrable g ν) (hgm : Measurable g) {K : ℝ} (hK : 0 ≤ K)
     (H : ∀ᵐ p ∂π, f p.1 ≤ K * dist p.1 p.2 ^ 2 + g p.2) :
@@ -156,7 +156,7 @@ theorem targets {t : ℝ} {ν : ProbabilityMeasure (Joint (Ev (r + 1)) r)}
     exact push_pair_sq Δ t (l i) j hj2 h5.2 h5.1
   have hex0 (M : ℝ) (x : ℝ) : 0 ≤ Transport.excess M x := (cut_le M x).1
   have hexm (M : ℝ) : Measurable fun x : Joint (Ev (r + 1)) r => Transport.excess M ‖x.snd‖ := (cut_meas M).comp snd_cont.norm.measurable
-  have a1 := transfer hπ he0.le hcost.le ((slip_meas Δ t).norm.pow_const 2) (fun _ => sq_nonneg _)
+  have a1 := carry hπ he0.le hcost.le ((slip_meas Δ t).norm.pow_const 2) (fun _ => sq_nonneg _)
     (g := fun x => 3 * Transport.excess M ‖x.snd‖) (fun x => mul_nonneg (by norm_num) (hex0 _ _)) ((outer_int h2 M).const_mul 3) ((hexm M).const_mul 3) hK0.le hpt
   rw [integral_const_mul, Fintype.card_fin] at a1
   have a2 : (n:ℝ)⁻¹ * ∑ i, ‖slip Δ t (w i)‖ ^ 2 ≤ δ₁ := by
@@ -171,7 +171,7 @@ theorem targets {t : ℝ} {ν : ProbabilityMeasure (Joint (Ev (r + 1)) r)}
     rw [slip] at hp
     rw [aim]
     linarith
-  have b1 := transfer hπ he0.le hcost.le ((cut_meas R).comp (aim_meas Δ t).norm) (fun _ => hex0 _ _)
+  have b1 := carry hπ he0.le hcost.le ((cut_meas R).comp (aim_meas Δ t).norm) (fun _ => hex0 _ _)
     (g := fun x => 24 * Transport.excess M ‖x.snd‖ + 2 * Transport.excess (R / 2) ‖x.snd‖)
     (fun x => add_nonneg (mul_nonneg (by norm_num) (hex0 _ _)) (mul_nonneg (by norm_num) (hex0 _ _)))
     (((outer_int h2 M).const_mul 24).add ((outer_int h2 (R / 2)).const_mul 2)) (((hexm M).const_mul 24).add ((hexm (R / 2)).const_mul 2)) (by positivity) hpt2
