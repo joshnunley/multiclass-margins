@@ -1,8 +1,9 @@
 import Failure
 import Survey
 import Quiet
-/-! Theorem 1, restricted fitting, for procedures that ask scalar questions. Failure needs a theorem of Zhang and Sun, stated
-here as the hypothesis `Simulation`. -/
+import Simulation
+/-! Theorem 1, restricted fitting, for procedures that ask scalar questions. Few scalar questions can be replaced by few
+matrix products, so the failure theorem for matrix products applies. -/
 open MeasureTheory ProbabilityTheory Filter WithLp Matrix
 open scoped Topology ENNReal Matrix.Norms.Frobenius
 set_option linter.unusedSectionVars false
@@ -13,18 +14,37 @@ open Access (Procedure Growing)
 open Access.Exposure
 variable {r : ℕ} (Δ : Simplex r)
 
-/-- **Theorem 10 of Zhang and Sun (arXiv 2612.24697), for procedures that return frames.** Let `n + d ≤ C₀ N`, let `b`
-be small and let `N` be large. A strategy with at most `b^(5/2) N²` scalar questions about a Gaussian matrix `X` can be
-replaced by at most `2 k / (b^(3/2) N)` products with single vectors on a Gaussian matrix `G`, using independent coins. In a
-coupling the outputs are the same and the operator norm of `X - G` is at most `C b^(1/8) √N`, except with probability
-`exp (-c √b N)`. This is a hypothesis: it is not proved here. -/
-def Simulation : Prop := ∀ C₀ : ℝ, 0 < C₀ → ∃ b₀ C c : ℝ, 0 < b₀ ∧ 0 < C ∧ 0 < c ∧ ∀ b : ℝ, 0 < b → b < b₀ → ∃ N₀ : ℕ, ∀ N n d r k : ℕ, N₀ ≤ N →
-  (n : ℝ) + d ≤ C₀ * N → (k : ℝ) ≤ b ^ (5 / 2 : ℝ) * (N : ℝ) ^ 2 → ∀ S : Survey Unit n d r,
-    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (ν : Measure Ω) (_ : IsProbabilityMeasure ν) (m : ℕ) (P : Procedure Ω n d 1 r)
+/-- A procedure that returns another frame, computed from the seed and the replies. -/
+def reframe {Ω : Type*} [MeasurableSpace Ω] {n d w r r' : ℕ} (P : Procedure Ω n d w r') {F : Ω × Access.Reply n d w → Matrix (Fin d) (Fin r) ℝ} (hF : Measurable F)
+    (ho : ∀ x, (F x)ᵀ * F x = 1) : Procedure Ω n d w r where
+  forward := P.forward
+  backward := P.backward
+  frame := F
+  forward_meas := P.forward_meas
+  backward_meas := P.backward_meas
+  frame_meas := hF
+  orth := ho
+
+theorem reframe_output {Ω : Type*} [MeasurableSpace Ω] {n d w r r' : ℕ} (P : Procedure Ω n d w r') {F : Ω × Access.Reply n d w → Matrix (Fin d) (Fin r) ℝ} (hF : Measurable F)
+    (ho : ∀ x, (F x)ᵀ * F x = 1) (m : ℕ) (ω : Ω) (X : Matrix (Fin n) (Fin d) ℝ) : (reframe P hF ho).output m ω X = F (ω, P.replies ω X m) := by
+  have h : (reframe P hF ho).replies ω X m = P.replies ω X m := by
+    induction m with
+    | zero => rfl
+    | succ m ih => rw [Procedure.replies, ih]; rfl
+  rw [Procedure.output, h]; rfl
+
+/-- **Few scalar questions can be replaced by few matrix products, for procedures that return frames.** -/
+theorem survey_by_products {C₀ ε : ℝ} (hC₀ : 0 < C₀) (hε : 0 < ε) : ∃ κ > 0, ∃ a > 0, ∃ N₀ : ℕ, ∀ N n d r k : ℕ, N₀ ≤ N → (n : ℝ) + d ≤ C₀ * N → (k : ℝ) ≤ κ * (N : ℝ) ^ 2 →
+    ∀ S : Survey Unit n d r, ∃ (Ω : Type) (_ : MeasurableSpace Ω) (ν : Measure Ω) (_ : IsProbabilityMeasure ν) (m : ℕ) (P : Procedure Ω n d 1 r)
       (Γ : Measure (Matrix (Fin n) (Fin d) ℝ × (Ω × Matrix (Fin n) (Fin d) ℝ))),
-      (m : ℝ) ≤ 2 * k / (b ^ (3 / 2 : ℝ) * N) ∧ Γ.map Prod.fst = gmat (Fin n) (Fin d) ∧ Γ.map Prod.snd = ν.prod (gmat (Fin n) (Fin d)) ∧
-      (∀ᵐ x ∂Γ, S.output k () x.1 = P.output m x.2.1 x.2.2) ∧
-      Γ {x | ¬ Band.Big (C * b ^ (1 / 8 : ℝ) * √N) (x.1 - x.2.2)} ≤ ENNReal.ofReal (Real.exp (-(c * √b * N)))
+      (m : ℝ) ≤ ε * N ∧ Γ.map Prod.fst = gmat (Fin n) (Fin d) ∧ Γ.map Prod.snd = ν.prod (gmat (Fin n) (Fin d)) ∧
+      (∀ᵐ x ∂Γ, S.output k () x.1 = P.output m x.2.1 x.2.2) ∧ Γ {x | ¬ Band.Big (ε * √N) (x.1 - x.2.2)} ≤ ENNReal.ofReal (Real.exp (-(a * N))) := by
+  obtain ⟨κ, hκ, a, ha, N₀, H⟩ := Simulate.questions_by_products hC₀ hε
+  refine ⟨κ, hκ, a, ha, N₀, fun N n d r k hN hnd hk S => ?_⟩
+  obtain ⟨Ω, mΩ, ν, hν, m, P, D, Γ, hD, g1, g2, g3, g4, g5⟩ := H N n d k hN hnd hk S.ask S.ask_meas
+  refine ⟨Ω, mΩ, ν, hν, m, reframe P (F := fun x => S.frame ((), D x)) (S.frame_meas.comp (measurable_const.prodMk hD)) (fun _ => S.orth _), Γ, g1, g2, g3, ?_, g5⟩
+  filter_upwards [g4] with x hx
+  rw [reframe_output, Survey.output, hx]
 
 /-- The loss is Lipschitz in the projected rows. -/
 theorem gap_near {n : ℕ} (hn : 0 < n) (t : ℝ) (l : Fin n → Fin (r + 1)) (Y Y' : Matrix (Fin n) (Fin r) ℝ) :
@@ -94,34 +114,24 @@ end fix
 /-- **Failure at every size, scalar questions.** Below the restricted threshold, a procedure that asks at most a small
 proportion of `n d` scalar questions has a loss above a fixed level, except with exponentially small probability or when
 the labels are out of balance. -/
-theorem surveys_floor (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {t u : ℝ} (hu : 0 < u) (hd : u ^ 2 < deltaRes Δ hr Z t) :
+theorem surveys_floor (hr : 0 < r) (Z : Paths r) {t u : ℝ} (hu : 0 < u) (hd : u ^ 2 < deltaRes Δ hr Z t) :
     ∃ ε > 0, ∃ κ > 0, ∃ D₀ : ℕ, ∀ n d k : ℕ, 0 < n → D₀ ≤ d → |√(d / n) - u| ≤ κ → (k : ℝ) ≤ κ * (n * d) →
       ∀ (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (S : Survey Ω n d r) (ℓ : Ω → Fin n → Fin (r + 1)), Measurable ℓ →
         (μ.prod (gmat (Fin n) (Fin d))) {x | shortfall Δ t (ℓ x.1) x.2 (S.output k x.1 x.2) ≤ ε} ≤
           ENNReal.ofReal (Real.exp (-(κ * d))) + ENNReal.ofReal (Real.exp (-(κ * d))) + μ {ω | ∃ a, κ < |share (ℓ ω) a - ((r:ℝ) + 1)⁻¹|} := by
   obtain ⟨ε, hε, κ, hκ, D₀, hP⟩ := products_floor Δ hr Z hu.le hd
-  obtain ⟨b₀, C, c, hb₀, hC, hc, hZ⟩ := hZS (4 / u ^ 2 + 1) (by positivity)
-  obtain ⟨β, hβ⟩ : ∃ β, β = ε / (2 * C * (u + 1) * (√r + 1)) := ⟨_, rfl⟩
+  obtain ⟨β, hβ⟩ : ∃ β, β = min (κ / 4) (ε / (2 * (u + 1) * (√r + 1))) := ⟨_, rfl⟩
   have hβ0 : 0 < β := by rw [hβ]; positivity
-  obtain ⟨b, hb⟩ : ∃ b, b = min (b₀ / 2) (β ^ 8) := ⟨_, rfl⟩
-  have hb0 : 0 < b := by rw [hb]; positivity
-  have hb1 : b < b₀ := by rw [hb]; exact (min_le_left _ _).trans_lt (by linarith)
-  have hb2 : b ^ (1 / 8 : ℝ) ≤ β := by
-    have h1 : b ≤ β ^ 8 := by rw [hb]; exact min_le_right _ _
-    refine (Real.rpow_le_rpow hb0.le h1 (by norm_num)).trans (le_of_eq ?_)
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hβ0.le]; norm_num
-  obtain ⟨N₀, hN₀⟩ := hZ b hb0 hb1
-  have p1 : 0 < b ^ (5 / 2 : ℝ) := Real.rpow_pos_of_pos hb0 _
-  have p2 : 0 < b ^ (3 / 2 : ℝ) := Real.rpow_pos_of_pos hb0 _
-  have p3 : 0 < √b := Real.sqrt_pos.2 hb0
-  obtain ⟨κ', hκ'⟩ : ∃ κ', κ' = min (min (min κ (c * √b)) (min (u / 2) 1)) (min (b ^ (5 / 2 : ℝ) * u ^ 2 / 4) (κ * b ^ (3 / 2 : ℝ) * u ^ 2 / 32)) := ⟨_, rfl⟩
+  have hβ1 : β ≤ κ / 4 := by rw [hβ]; exact min_le_left _ _
+  have hβ2 : β ≤ ε / (2 * (u + 1) * (√r + 1)) := by rw [hβ]; exact min_le_right _ _
+  obtain ⟨κ₁, hκ₁, c, hc, N₀, hN₀⟩ := survey_by_products (C₀ := 4 / u ^ 2 + 1) (by positivity) hβ0
+  obtain ⟨κ', hκ'⟩ : ∃ κ', κ' = min (min (min κ c) (min (u / 2) 1)) (κ₁ * u ^ 2 / 4) := ⟨_, rfl⟩
   have q0 : 0 < κ' := by rw [hκ']; positivity
   have q1 : κ' ≤ κ := by rw [hκ']; exact ((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_left _ _)
-  have q2 : κ' ≤ c * √b := by rw [hκ']; exact ((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_right _ _)
+  have q2 : κ' ≤ c := by rw [hκ']; exact ((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_right _ _)
   have q3 : κ' ≤ u / 2 := by rw [hκ']; exact ((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_left _ _)
   have q4 : κ' ≤ 1 := by rw [hκ']; exact ((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_right _ _)
-  have q5 : κ' ≤ b ^ (5 / 2 : ℝ) * u ^ 2 / 4 := by rw [hκ']; exact (min_le_right _ _).trans (min_le_left _ _)
-  have q6 : κ' ≤ κ * b ^ (3 / 2 : ℝ) * u ^ 2 / 32 := by rw [hκ']; exact (min_le_right _ _).trans (min_le_right _ _)
+  have q5 : κ' ≤ κ₁ * u ^ 2 / 4 := by rw [hκ']; exact min_le_right _ _
   refine ⟨ε / 2, by positivity, κ', q0, max (max D₀ N₀) (max 1 ⌈4 / κ⌉₊), fun n d k hn hdD hdu hk Ω _ μ _ S ℓ hℓ => ?_⟩
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have d1 : D₀ ≤ d := ((le_max_left _ _).trans (le_max_left _ _)).trans hdD
@@ -142,9 +152,9 @@ theorem surveys_floor (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {t u : ℝ} 
     refine hk.trans ?_
     calc κ' * (n * d) ≤ κ' * (4 / u ^ 2 * d * d) := by gcongr
       _ = _ := by ring
-  have hk2 : (k:ℝ) ≤ b ^ (5 / 2 : ℝ) * (d:ℝ) ^ 2 := by
+  have hk2 : (k:ℝ) ≤ κ₁ * (d:ℝ) ^ 2 := by
     refine hk1.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
-    calc κ' * (4 / u ^ 2) ≤ b ^ (5 / 2 : ℝ) * u ^ 2 / 4 * (4 / u ^ 2) := by gcongr
+    calc κ' * (4 / u ^ 2) ≤ κ₁ * u ^ 2 / 4 * (4 / u ^ 2) := by gcongr
       _ = _ := by field_simp
   have hE : MeasurableSet {x : Ω × Matrix (Fin n) (Fin d) ℝ | shortfall Δ t (ℓ x.1) x.2 (S.output k x.1 x.2) ≤ ε / 2} :=
     measurableSet_le (survey_gap_meas Δ S k t hℓ) measurable_const
@@ -158,13 +168,7 @@ theorem surveys_floor (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {t u : ℝ} 
     rw [Set.indicator_of_notMem hω, add_zero]
     obtain ⟨Ω', mΩ, ν, hν, m, P, Γ, g1, g2, g3, g4, g5⟩ := hN₀ d n d r k d2 (by linarith) hk2 (S.fix ω)
     have hm : ((m:ℝ) + 1) * ((1:ℕ) + 1) ≤ κ * d := by
-      have h1 : (m:ℝ) ≤ κ / 4 * d := by
-        refine g1.trans ?_
-        rw [div_le_iff₀ (by positivity)]
-        calc 2 * (k:ℝ) ≤ 2 * (κ * b ^ (3 / 2 : ℝ) * u ^ 2 / 32 * (4 / u ^ 2) * (d:ℝ) ^ 2) := by
-              refine mul_le_mul_of_nonneg_left (hk1.trans ?_) (by norm_num)
-              gcongr
-          _ = κ / 4 * d * (b ^ (3 / 2 : ℝ) * d) := by field_simp; ring
+      have h1 : (m:ℝ) ≤ κ / 4 * d := g1.trans (by gcongr)
       rw [div_le_iff₀ hκ] at d4
       push_cast
       linarith
@@ -186,7 +190,7 @@ theorem surveys_floor (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {t u : ℝ} 
       rw [g3]
       refine h2.trans (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg ?_)))
       gcongr
-    have h6 : Γ {x | ¬ Band.Big (C * b ^ (1 / 8 : ℝ) * √d) (x.1 - x.2.2)} ≤ ENNReal.ofReal (Real.exp (-(κ' * d))) := by
+    have h6 : Γ {x | ¬ Band.Big (β * √d) (x.1 - x.2.2)} ≤ ENNReal.ofReal (Real.exp (-(κ' * d))) := by
       refine g5.trans (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg ?_)))
       gcongr
     refine le_trans ?_ ((measure_union_le _ _).trans (add_le_add h5 h6))
@@ -194,24 +198,24 @@ theorem surveys_floor (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {t u : ℝ} 
     filter_upwards [g4] with x hx hx1
     by_contra hno
     obtain ⟨f1, f2⟩ := not_or.1 hno
-    have f2 : Band.Big (C * b ^ (1 / 8 : ℝ) * √d) (x.1 - x.2.2) := not_not.1 f2
+    have f2 : Band.Big (β * √d) (x.1 - x.2.2) := not_not.1 f2
     refine f1 ?_
     change shortfall Δ t (ℓ ω) x.2.2 (P.output m x.2.1 x.2.2) ≤ ε
     have hx1 : shortfall Δ t (ℓ ω) x.1 (S.output k ω x.1) ≤ ε / 2 := hx1
     rw [S.fix_output] at hx
     rw [hx] at hx1
-    have f3 : Band.Big (C * b ^ (1 / 8 : ℝ) * √d) (x.2.2 - x.1) := by
+    have f3 : Band.Big (β * √d) (x.2.2 - x.1) := by
       have e : x.2.2 - x.1 = -(x.1 - x.2.2) := (neg_sub _ _).symm
       rw [e]
       refine ⟨fun y => ?_, fun y => ?_⟩
       · have := f2.fwd y; rwa [Matrix.neg_mulVec, Band.nm_neg]
       · have := f2.bwd y; rwa [Matrix.transpose_neg, Matrix.neg_mulVec, Band.nm_neg]
     have f4 := shortfall_near Δ hn t (ℓ ω) (by positivity) f3 (P.orth (x.2.1, P.replies x.2.1 x.2.2 m))
-    have f5 : C * b ^ (1 / 8 : ℝ) * √d * √r / √n ≤ ε / 2 := by
-      calc C * b ^ (1 / 8 : ℝ) * √d * √r / √n = C * b ^ (1 / 8 : ℝ) * √(d / n) * √r := by
+    have f5 : β * √d * √r / √n ≤ ε / 2 := by
+      calc β * √d * √r / √n = β * √(d / n) * √r := by
             rw [Real.sqrt_div (Nat.cast_nonneg _)]; ring
-        _ ≤ C * β * (u + 1) * (√r + 1) := by gcongr; linarith
-        _ = ε / 2 := by rw [hβ]; field_simp
+        _ ≤ ε / (2 * (u + 1) * (√r + 1)) * (u + 1) * (√r + 1) := by gcongr; linarith
+        _ = ε / 2 := by field_simp
     exact f4.trans ((add_le_add hx1 f5).trans (by linarith))
   rw [Measure.prod_apply hE]
   refine (lintegral_mono hslice).trans (le_of_eq ?_)
@@ -220,14 +224,14 @@ theorem surveys_floor (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {t u : ℝ} 
 
 /-- **Theorem 1, restricted fitting, failure, for scalar questions.** Let `d / n → u²` with `u²` below the restricted
 threshold. There is one level `ε > 0` such that every sequence of procedures that asks `o(n d)` scalar questions has a
-loss above `ε` with probability tending to one. This assumes the theorem of Zhang and Sun. -/
-theorem surveys_miss (hZS : Simulation) (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : u ^ 2 < deltaRes Δ hr Z t) :
+loss above `ε` with probability tending to one. -/
+theorem surveys_miss (hr : 0 < r) (Z : Paths r) {u t : ℝ} (hu : 0 < u) (h : u ^ 2 < deltaRes Δ hr Z t) :
     ∃ ε > 0, ∀ {n d : ℕ → ℕ}, Growing n d u → ∀ {N : ℕ → ℕ}, Tendsto (fun k => (N k : ℝ) / (n k * d k)) atTop (𝓝 0) →
       ∀ (Ω : ℕ → Type*) [∀ k, MeasurableSpace (Ω k)] (μ : ∀ k, Measure (Ω k)) [∀ k, IsProbabilityMeasure (μ k)]
         (S : ∀ k, Survey (Ω k) (n k) (d k) r) (ℓ : ∀ k, Ω k → Fin (n k) → Fin (r + 1)), (∀ k, Measurable (ℓ k)) →
         (∀ k, (μ k).map (ℓ k) = Measure.pi fun _ => die r) →
         Tendsto (fun k => ((μ k).prod (gmat (Fin (n k)) (Fin (d k)))) {x | shortfall Δ t (ℓ k x.1) x.2 ((S k).output (N k) x.1 x.2) ≤ ε}) atTop (𝓝 0) := by
-  obtain ⟨ε, hε, κ, hκ, D₀, hP⟩ := surveys_floor Δ hZS hr Z hu h
+  obtain ⟨ε, hε, κ, hκ, D₀, hP⟩ := surveys_floor Δ hr Z hu h
   refine ⟨ε, hε, fun {n d} hg {N} hN Ω _ μ _ S ℓ hℓ hlaw => ?_⟩
   have hn : Tendsto n atTop atTop := by
     refine tendsto_atTop.2 fun N => ?_
