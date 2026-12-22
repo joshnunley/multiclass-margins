@@ -1,9 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.LinearCombination
+import Bands.Prices
 import Mathlib.Analysis.Matrix.Order
 
 /-! The two frame corrections in terms of actual rectangular matrices.
