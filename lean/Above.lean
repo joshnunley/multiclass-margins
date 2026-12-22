@@ -1,4 +1,4 @@
-import Transfer
+import Fitting
 import Random
 import Pursuit.TrimFrames
 /-! **The unrestricted half of the main theorem**, from the pressure formula of the projection pursuit
