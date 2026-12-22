@@ -51,8 +51,9 @@ theorem push_even (t : ℝ) : Even Δ (Δ.push t) := by
   have e1 : ‖flip Δ i j (Δ.near t l z) - flip Δ i j z‖ = ‖Δ.push t l z‖ := by
     rw [← map_sub, (flip Δ i j).norm_map, Simplex.near]; congr 1; abel
   have e2 : ‖flip Δ i j (Δ.near t (Equiv.swap i j l) (flip Δ i j z)) - z‖ = ‖Δ.push t (Equiv.swap i j l) (flip Δ i j z)‖ := by
-    conv_lhs => rw [← flip_flip Δ i j z]
-    rw [flip_flip Δ i j z, ← map_sub, (flip Δ i j).norm_map, Simplex.near]; congr 1; abel
+    have e3 : flip Δ i j (Δ.near t (Equiv.swap i j l) (flip Δ i j z)) - z =
+        flip Δ i j (Δ.near t (Equiv.swap i j l) (flip Δ i j z) - flip Δ i j z) := by rw [map_sub, flip_flip]
+    rw [e3, (flip Δ i j).norm_map, Simplex.near]; congr 1; abel
   rw [e1] at h1; rw [e2] at h3
   have h4 : ‖flip Δ i j (Δ.near t l z) - Δ.near t (Equiv.swap i j l) (flip Δ i j z)‖ = 0 := by
     have := sq_nonneg ‖Δ.near t (Equiv.swap i j l) (flip Δ i j z)‖
@@ -102,11 +103,18 @@ theorem scalar (hr : 0 < r) {T : Mt r} (h : ∀ i j x y, ⟪flip Δ i j x, act T
       Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel, nsmul_eq_mul, h1] at a2
     field_simp; linarith
   set α := f 0 0 * ((r:ℝ) + 1) / r with hα
+  have : Nonempty (Fin r) := ⟨⟨0, hr⟩⟩
   let b := basisOfLinearIndependentOfCardEqFinrank (vertex_indep Δ) (by simp)
   have hb (i) : b i = Δ.v i.succ := by simp [b]
   have h3 : act T = act (α • (1 : Mt r)) := by
     refine ContinuousLinearMap.coe_injective (b.ext fun j => ?_)
-    refine b.ext_inner_left_iff.mpr fun i => ?_
+    have key {w : Ev r} (hw : ∀ i, ⟪b i, w⟫ = 0) : w = 0 := by
+      refine inner_self_eq_zero (𝕜 := ℝ).mp ?_
+      nth_rw 1 [← b.sum_repr w]
+      rw [sum_inner]
+      exact Finset.sum_eq_zero fun i _ => by rw [real_inner_smul_left, hw, mul_zero]
+    refine sub_eq_zero.mp (key fun i => ?_)
+    rw [inner_sub_right, sub_eq_zero]
     rw [hb, hb]
     show f i.succ j.succ = ⟪Δ.v i.succ, act (α • (1 : Mt r)) (Δ.v j.succ)⟫
     rw [act_smul, real_inner_smul_right]
@@ -119,9 +127,65 @@ theorem scalar (hr : 0 < r) {T : Mt r} (h : ∀ i j x y, ⟪flip Δ i j x, act T
   have h5 : T.trace = α * r := by rw [h4, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
   rw [h5, mul_div_cancel_right₀ _ hr'.ne']; exact h4
 
-theorem second_form {A : Type*} [MeasurableSpace A] {ν : Measure A} {X : A → Ev r} (hX : MemLp X 2 ν) (x y : Ev r) :
+theorem inner_act' (M : Mt r) (x y : Ev r) : ⟪x, act M y⟫ = ∑ i, ∑ j, x i * y j * M i j := by
+  rw [PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have h : act M y i = ∑ j, M i j * y j := rfl
+  simp only [RCLike.inner_apply, conj_trivial]
+  rw [h, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+theorem second_form {A : Type*} [MeasurableSpace A] {ν : Measure A} [IsProbabilityMeasure ν] {X : A → Ev r} (hX : MemLp X 2 ν) (x y : Ev r) :
     ⟪x, act (second ν X) y⟫ = ∫ a, ⟪x, X a⟫ * ⟪y, X a⟫ ∂ν := by
-  sorry
+  have hi (i j : Fin r) : Integrable (fun a => (x i * y j) * (X a i * X a j)) ν :=
+    ((coord_memLp hX i).integrable_mul (coord_memLp hX j)).const_mul _
+  have e (a : A) : ⟪x, X a⟫ * ⟪y, X a⟫ = ∑ i, ∑ j, (x i * y j) * (X a i * X a j) := by
+    rw [PiLp.inner_apply, PiLp.inner_apply, Finset.sum_mul_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    simp only [RCLike.inner_apply, conj_trivial]; ring
+  simp_rw [e]
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hi i j, inner_act']
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_finsetSum _ fun j _ => hi i j]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [integral_const_mul]; simp only [second, Matrix.of_apply]
+
+/-- **Second moments of a symmetric family are scalar.** -/
+theorem family_scalar (hr : 0 < r) {A : Type*} [MeasurableSpace A] {ν : Measure A} [IsProbabilityMeasure ν] {X : Fin (r + 1) → A → Ev r} (hX : ∀ l, MemLp (X l) 2 ν)
+    {τ : Fin (r + 1) → Fin (r + 1) → A → A} (hτ : ∀ i j, MeasurePreserving (τ i j) ν ν)
+    (h : ∀ i j l a, X (Equiv.swap i j l) (τ i j a) = flip Δ i j (X l a)) (M : Mt r) :
+    ∑ l, (M * second ν (X l)).trace = M.trace * ((∑ l, ∫ a, ‖X l a‖ ^ 2 ∂ν) / r) := by
+  set T : Mt r := ∑ l, second ν (X l) with hT
+  have h1 (x y : Ev r) : ⟪x, act T y⟫ = ∑ l, ∫ a, ⟪x, X l a⟫ * ⟪y, X l a⟫ ∂ν := by
+    have : act T y = ∑ l, act (second ν (X l)) y := by rw [hT, act, map_sum]; simp [act]
+    rw [this, inner_sum]
+    exact Finset.sum_congr rfl fun l _ => second_form (hX l) x y
+  have h2 : T = (T.trace / r) • 1 := by
+    refine scalar Δ hr fun i j x y => ?_
+    rw [h1, h1, ← Equiv.sum_comp (Equiv.swap i j)]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    have hm : AEStronglyMeasurable (fun a => ⟪flip Δ i j x, X (Equiv.swap i j l) a⟫ * ⟪flip Δ i j y, X (Equiv.swap i j l) a⟫) (ν.map (τ i j)) := by
+      rw [(hτ i j).map_eq]
+      exact ((hX _).aestronglyMeasurable.const_inner).mul ((hX _).aestronglyMeasurable.const_inner)
+    conv_lhs => rw [← (hτ i j).map_eq]
+    rw [integral_map (hτ i j).measurable.aemeasurable hm]
+    refine integral_congr_ae (Eventually.of_forall fun a => ?_)
+    simp only [h, (flip Δ i j).inner_map_map]
+  have h3 : T.trace = ∑ l, ∫ a, ‖X l a‖ ^ 2 ∂ν := by
+    rw [hT, Matrix.trace_sum]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    have := trace_second (hX l) 1
+    rw [Matrix.one_mul] at this; rw [this]
+    refine integral_congr_ae (Eventually.of_forall fun a => ?_)
+    simp only [act, map_one, one_apply_eq_self, real_inner_self_eq_norm_sq]
+  rw [← Matrix.trace_sum, ← Matrix.mul_sum, ← hT]
+  conv_lhs => rw [h2]
+  rw [Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul, h3, mul_comm]
+
+/-- Permutations of the classes keep the Gaussian law. -/
+theorem flip_law (i j : Fin (r + 1)) : MeasurePreserving (flip Δ i j) (stdGaussian (Ev r)) (stdGaussian (Ev r)) :=
+  ⟨(flip Δ i j).continuous.measurable, stdGaussian_map _⟩
 end Multi
-#print axioms Multi.scalar
+#print axioms Multi.family_scalar
 #print axioms Multi.push_even
+#print axioms Multi.flip_law
